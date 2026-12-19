@@ -4,21 +4,34 @@
 #include "font.h"
 #include "lauxlib.h"
 #include "lua.h"
+#include "tags.h"
 
+#include <SDL3/SDL_error.h>
+#include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_pixels.h>
 #include <SDL3/SDL_rect.h>
 #include <SDL3/SDL_render.h>
+#include <SDL3/SDL_surface.h>
+#include <SDL3_image/SDL_image.h>
 #include <glib.h>
 
 #include <string.h>
 
 #define FONT_MT "orpheus.Font"
+#define IMAGE_MT "orpheus.Image"
 #define CLIP_DEPTH 64
 
 typedef struct
 {
     Font* f;
 } LFont;
+
+typedef struct
+{
+    SDL_Texture* t;
+    int w;
+    int h;
+} LImage;
 
 static int default_font_ref = LUA_NOREF;
 static SDL_Rect clips[CLIP_DEPTH];
@@ -454,6 +467,86 @@ static int l_unclip(lua_State* L)
     return 0;
 }
 
+static int push_image(lua_State* L, SDL_Texture* t)
+{
+    if (!t)
+    {
+        lua_pushnil(L);
+        lua_pushstring(L, SDL_GetError());
+        return 2;
+    }
+
+    LImage* im = lua_newuserdatauv(L, sizeof *im, 0);
+    im->t = t;
+    float w;
+    float h;
+    SDL_GetTextureSize(t, &w, &h);
+    im->w = (int)w;
+    im->h = (int)h;
+    SDL_SetTextureScaleMode(t, SDL_SCALEMODE_LINEAR);
+    luaL_setmetatable(L, IMAGE_MT);
+    return 1;
+}
+
+static int l_image(lua_State* L)
+{
+    return push_image(L, IMG_LoadTexture(app.renderer, luaL_checkstring(L, 1)));
+}
+
+static int l_cover(lua_State* L)
+{
+    unsigned char* data;
+    size_t len;
+    if (!tags_read_picture(luaL_checkstring(L, 1), &data, &len))
+    {
+        lua_pushnil(L);
+        return 1;
+    }
+
+    SDL_IOStream* io = SDL_IOFromConstMem(data, len);
+    SDL_Texture* t = io ? IMG_LoadTexture_IO(app.renderer, io, true) : NULL;
+    free(data);
+    return push_image(L, t);
+}
+
+static int l_image_gc(lua_State* L)
+{
+    LImage* im = luaL_checkudata(L, 1, IMAGE_MT);
+    if (im->t)
+    {
+        SDL_DestroyTexture(im->t);
+    }
+
+    im->t = NULL;
+    return 0;
+}
+
+static int l_image_size(lua_State* L)
+{
+    LImage* im = luaL_checkudata(L, 1, IMAGE_MT);
+    lua_pushinteger(L, im->w);
+    lua_pushinteger(L, im->h);
+    return 2;
+}
+
+static int l_draw(lua_State* L)
+{
+    LImage* im = luaL_checkudata(L, 1, IMAGE_MT);
+    if (!im->t)
+    {
+        return 0;
+    }
+
+    SDL_FRect d = { (float)luaL_checknumber(L, 2),
+                    (float)luaL_checknumber(L, 3),
+                    (float)luaL_optnumber(L, 4, im->w),
+                    (float)luaL_optnumber(L, 5, im->h) };
+
+    SDL_SetTextureAlphaModFloat(im->t, (float)luaL_optnumber(L, 6, 1));
+    SDL_RenderTexture(app.renderer, im->t, NULL, &d);
+    return 0;
+}
+
 void api_gfx_open(lua_State* L)
 {
     static const luaL_Reg font_m[] = {
@@ -462,6 +555,11 @@ void api_gfx_open(lua_State* L)
         { "measure", l_font_measure      },
         { "fit",     l_font_fit          },
         { NULL,      NULL                },
+    };
+
+    static const luaL_Reg image_m[] = {
+        { "size", l_image_size },
+        { NULL,   NULL         },
     };
 
     static const luaL_Reg fns[] = {
@@ -475,6 +573,9 @@ void api_gfx_open(lua_State* L)
         { "line_height",  l_line_height  },
         { "font",         l_font         },
         { "default_font", l_default_font },
+        { "image",        l_image        },
+        { "cover",        l_cover        },
+        { "draw",         l_draw         },
         { "clip",         l_clip         },
         { "unclip",       l_unclip       },
         { NULL,           NULL           },
@@ -484,6 +585,13 @@ void api_gfx_open(lua_State* L)
     lua_pushcfunction(L, l_font_gc);
     lua_setfield(L, -2, "__gc");
     luaL_newlib(L, font_m);
+    lua_setfield(L, -2, "__index");
+    lua_pop(L, 1);
+
+    luaL_newmetatable(L, IMAGE_MT);
+    lua_pushcfunction(L, l_image_gc);
+    lua_setfield(L, -2, "__gc");
+    luaL_newlib(L, image_m);
     lua_setfield(L, -2, "__index");
     lua_pop(L, 1);
 

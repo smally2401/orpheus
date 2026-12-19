@@ -16,6 +16,7 @@
 
 #define PAGE_SIZE 1024
 #define MAX_FACES 16
+#define KERN_CACHE 4096
 
 typedef struct
 {
@@ -51,6 +52,11 @@ struct Font
     int sx;
     int sy;
     int sh;
+    struct
+    {
+        uint64_t key;
+        float val;
+    } kern[KERN_CACHE];
 };
 
 static GPtrArray* faces;
@@ -418,6 +424,29 @@ static const Glyph* glyph(Font* f, int cp)
     return g;
 }
 
+static float kern(Font* f, const Glyph* a, const Glyph* b)
+{
+    if (!a || a->face != b->face)
+    {
+        return 0;
+    }
+
+    uint64_t key = ((uint64_t)(uint32_t)a->gi << 32 | (uint32_t)b->gi) * 16 +
+                   (uint64_t)b->face + 1;
+    size_t slot =
+        (size_t)((key * 0x9E3779B97F4A7C15ull) >> 52) & (KERN_CACHE - 1);
+
+    if (f->kern[slot].key != key)
+    {
+        f->kern[slot].key = key;
+        f->kern[slot].val = (float)stbtt_GetGlyphKernAdvance(
+                                &f->faces[b->face]->info, a->gi, b->gi) *
+                            f->scale[b->face];
+    }
+
+    return f->kern[slot].val;
+}
+
 static int next_cp(const char** s, const char* end)
 {
     const char* p = *s;
@@ -465,7 +494,7 @@ static float layout(Font* f, const char* s, size_t len, float x, float y,
         }
 
         const Glyph* g = glyph(f, cp);
-        pen += 0;
+        pen += kern(f, prev, g);
         if (color && g->page >= 0)
         {
             SDL_Texture* t = f->pages[g->page];
@@ -520,7 +549,7 @@ size_t font_fit(Font* f, const char* s, float max_w)
         const char* at = s;
         int cp = next_cp(&s, end);
         const Glyph* g = glyph(f, cp == '\t' || cp == '\n' ? ' ' : cp);
-        float k = 0;
+        float k = kern(f, prev, g);
         if (pen + k + g->adv > max_w)
         {
             return (size_t)(at - start);
