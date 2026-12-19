@@ -1,6 +1,7 @@
 #include "api.h"
 
 #include "app.h"
+#include "font.h"
 #include "lauxlib.h"
 #include "lua.h"
 
@@ -11,7 +12,13 @@
 
 #include <string.h>
 
+#define FONT_MT "orpheus.Font"
 #define CLIP_DEPTH 64
+
+typedef struct
+{
+    Font* f;
+} LFont;
 
 static int default_font_ref = LUA_NOREF;
 static SDL_Rect clips[CLIP_DEPTH];
@@ -105,9 +112,85 @@ static void set_color(SDL_FColor c)
     SDL_SetRenderDrawColorFloat(app.renderer, c.r, c.g, c.b, c.a);
 }
 
+static Font* opt_font(lua_State* L, int idx)
+{
+    if (!lua_isnoneornil(L, idx))
+    {
+        return ((LFont*)luaL_checkudata(L, idx, FONT_MT))->f;
+    }
+
+    if (default_font_ref == LUA_NOREF)
+    {
+        return NULL;
+    }
+
+    lua_rawgeti(L, LUA_REGISTRYINDEX, default_font_ref);
+    LFont* lf = lua_touserdata(L, -1);
+    lua_pop(L, 1);
+    return lf ? lf->f : NULL;
+}
+
+static int l_font(lua_State* L)
+{
+    const char* spec = luaL_checkstring(L, 1);
+    float px = (float)luaL_optnumber(L, 2, 14);
+    const char* err = NULL;
+    Font* f = font_load(app.renderer, spec, px, &err);
+    if (!f)
+    {
+        lua_pushnil(L);
+        lua_pushfstring(L, "%s: %s", spec, err);
+        return 2;
+    }
+
+    LFont* lf = lua_newuserdatauv(L, sizeof *lf, 0);
+    lf->f = f;
+    luaL_setmetatable(L, FONT_MT);
+    return 1;
+}
+
+static int l_font_gc(lua_State* L)
+{
+    LFont* lf = luaL_checkudata(L, 1, FONT_MT);
+    font_free(lf->f);
+    lf->f = NULL;
+    return 0;
+}
+
+static int l_default_font(lua_State* L)
+{
+    if (!lua_isnoneornil(L, 1))
+    {
+        luaL_checkudata(L, 1, FONT_MT);
+        lua_pushvalue(L, 1);
+        if (default_font_ref != LUA_NOREF)
+        {
+            luaL_unref(L, LUA_REGISTRYINDEX, default_font_ref);
+        }
+
+        default_font_ref = luaL_ref(L, LUA_REGISTRYINDEX);
+    }
+
+    if (default_font_ref == LUA_NOREF)
+    {
+        lua_pushnil(L);
+    }
+    else
+    {
+        lua_rawgeti(L, LUA_REGISTRYINDEX, default_font_ref);
+    }
+
+    return 1;
+}
+
+static float line_height(Font* f)
+{
+    return f ? font_line_height(f) : SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE;
+}
+
 static int l_line_height(lua_State* L)
 {
-    lua_pushnumber(L, SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE);
+    lua_pushnumber(L, line_height(opt_font(L, 1)));
     return 1;
 }
 
@@ -115,15 +198,61 @@ static int l_measure(lua_State* L)
 {
     size_t n;
     const char* s = luaL_checklstring(L, 1, &n);
-    lua_pushnumber(L, (float)(g_utf8_strlen(s, (gssize)n) * SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE));
-    lua_pushnumber(L, SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE);
+    Font* f = opt_font(L, 2);
+    float h;
+    float w;
+
+    if (f)
+    {
+        w = font_measure(f, s, n, &h);
+    }
+    else
+    {
+        w = (float)(g_utf8_strlen(s, (gssize)n) *
+                    SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE);
+        h = SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE;
+    }
+
+    lua_pushnumber(L, w);
+    lua_pushnumber(L, h);
     return 2;
 }
 
 static int l_fit(lua_State* L)
 {
-    luaL_checkstring(L, 1);
-    lua_settop(L, 1);
+    const char* s = luaL_checkstring(L, 1);
+    float maxw = (float)luaL_checknumber(L, 2);
+    Font* f = opt_font(L, 3);
+    if (!f)
+    {
+        lua_settop(L, 1);
+        return 1;
+    }
+
+    size_t all = strlen(s);
+    if (font_fit(f, s, maxw) == all)
+    {
+        lua_settop(L, 1);
+        return 1;
+    }
+
+    static const char ell[] = "\xE2\x80\xA6";
+    float ew = font_measure(f, ell, 3, NULL);
+    size_t n = maxw > ew ? font_fit(f, s, maxw - ew) : 0;
+    while (n > 0 && s[n - 1] == ' ')
+    {
+        n--;
+    }
+
+    luaL_Buffer b;
+    luaL_buffinit(L, &b);
+    luaL_addlstring(&b, s, n);
+    if (maxw >= ew)
+    {
+        luaL_addlstring(&b, ell, 3);
+    }
+
+    luaL_pushresult(&b);
     return 1;
 }
 
@@ -132,10 +261,53 @@ static int l_text(lua_State* L)
     const char* s = luaL_checkstring(L, 1);
     float x = (float)luaL_checknumber(L, 2);
     float y = (float)luaL_checknumber(L, 3);
-    set_color(api_check_color(L, 4));
-    SDL_RenderDebugText(app.renderer, x, y, s);
-    lua_pushnumber(L, (float)(strlen(s) * SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE));
+    SDL_FColor c = api_check_color(L, 4);
+    Font* f = opt_font(L, 5);
+    float w;
+
+    if (f)
+    {
+        w = font_draw(f, s, x, y, c);
+    }
+    else
+    {
+        set_color(c);
+        SDL_RenderDebugText(app.renderer, x, y, s);
+        w = (float)(strlen(s) * SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE);
+    }
+
+    lua_pushnumber(L, w);
     return 1;
+}
+
+static int l_font_index_height(lua_State* L)
+{
+    LFont* lf = luaL_checkudata(L, 1, FONT_MT);
+    lua_pushnumber(L, font_line_height(lf->f));
+    return 1;
+}
+
+static int l_font_index_size(lua_State* L)
+{
+    LFont* lf = luaL_checkudata(L, 1, FONT_MT);
+    lua_pushnumber(L, font_size(lf->f));
+    return 1;
+}
+
+static int l_font_measure(lua_State* L)
+{
+    luaL_checkudata(L, 1, FONT_MT);
+    lua_settop(L, 2);
+    lua_insert(L, 1);
+    return l_measure(L);
+}
+
+static int l_font_fit(lua_State* L)
+{
+    luaL_checkudata(L, 1, FONT_MT);
+    lua_settop(L, 3);
+    lua_rotate(L, 1, -1);
+    return l_fit(L);
 }
 
 static int l_rect(lua_State* L)
@@ -173,10 +345,10 @@ static int l_outline(lua_State* L)
     }
 
     SDL_FRect r[4] = {
-        { x, y, w, t },
-        { x, y + h - t, w, t },
-        { x, y + t, t, h - 2 * t },
-        { x + w - t, y + t, t, h - 2 * t },
+        { x,         y,         w, t         },
+        { x,         y + h - t, w, t         },
+        { x,         y + t,     t, h - 2 * t },
+        { x + w - t, y + t,     t, h - 2 * t },
     };
 
     SDL_RenderFillRects(app.renderer, r, 4);
@@ -186,12 +358,9 @@ static int l_outline(lua_State* L)
 static int l_line(lua_State* L)
 {
     set_color(api_check_color(L, 5));
-    SDL_RenderLine(app.renderer,
-        (float)luaL_checknumber(L, 1),
-        (float)luaL_checknumber(L, 2),
-        (float)luaL_checknumber(L, 3),
-        (float)luaL_checknumber(L, 4)
-    );
+    SDL_RenderLine(app.renderer, (float)luaL_checknumber(L, 1),
+                   (float)luaL_checknumber(L, 2), (float)luaL_checknumber(L, 3),
+                   (float)luaL_checknumber(L, 4));
 
     return 0;
 }
@@ -287,28 +456,63 @@ static int l_unclip(lua_State* L)
 
 void api_gfx_open(lua_State* L)
 {
-    static const luaL_Reg fns[] = {
-        { "rect", l_rect },
-        { "outline", l_outline },
-        { "line", l_line },
-        { "poly", l_poly },
-        { "text", l_text },
-        { "measure", l_measure },
-        { "fit", l_fit },
-        { "line_height", l_line_height },
-        { "clip", l_clip },
-        { "unclip", l_unclip },
-        { NULL, NULL },
+    static const luaL_Reg font_m[] = {
+        { "height",  l_font_index_height },
+        { "size",    l_font_index_size   },
+        { "measure", l_font_measure      },
+        { "fit",     l_font_fit          },
+        { NULL,      NULL                },
     };
 
+    static const luaL_Reg fns[] = {
+        { "rect",         l_rect         },
+        { "outline",      l_outline      },
+        { "line",         l_line         },
+        { "poly",         l_poly         },
+        { "text",         l_text         },
+        { "measure",      l_measure      },
+        { "fit",          l_fit          },
+        { "line_height",  l_line_height  },
+        { "font",         l_font         },
+        { "default_font", l_default_font },
+        { "clip",         l_clip         },
+        { "unclip",       l_unclip       },
+        { NULL,           NULL           },
+    };
+
+    luaL_newmetatable(L, FONT_MT);
+    lua_pushcfunction(L, l_font_gc);
+    lua_setfield(L, -2, "__gc");
+    luaL_newlib(L, font_m);
+    lua_setfield(L, -2, "__index");
+    lua_pop(L, 1);
+
     luaL_newlib(L, fns);
+    lua_pushcfunction(L, l_font);
+    lua_pushstring(L, "sans-serif");
+    lua_pushnumber(L, 14);
+    lua_call(L, 2, 1);
+
+    if (!lua_isnil(L, -1))
+    {
+        default_font_ref = luaL_ref(L, LUA_REGISTRYINDEX);
+    }
+    else
+    {
+        lua_pop(L, 1);
+    }
+
     lua_setfield(L, -2, "gfx");
 }
 
 void api_gfx_shutdown(lua_State* L)
 {
-    (void)L;
-    (void)default_font_ref;
+    if (default_font_ref != LUA_NOREF)
+    {
+        luaL_unref(L, LUA_REGISTRYINDEX, default_font_ref);
+    }
+
+    default_font_ref = LUA_NOREF;
 }
 
 void api_gfx_begin_frame(void)

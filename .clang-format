@@ -1,0 +1,7 @@
+BasedOnStyle: LLVM
+BreakBeforeBraces: Allman
+PointerAlignment: Left
+IndentWidth: 4
+AllowShortFunctionsOnASingleLine: None
+Cpp11BracedListStyle: false
+AlignArrayOfStructures: Left

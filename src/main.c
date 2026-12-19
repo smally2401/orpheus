@@ -1,19 +1,20 @@
 #include "api.h"
 #include "app.h"
 #include "audio.h"
-#include "util.h"
+#include "font.h"
 #include "script.h"
+#include "util.h"
 
-#include <SDL3/SDL_main.h>
+#include <SDL3/SDL_blendmode.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_keycode.h>
-#include <SDL3/SDL_video.h>
-#include <glib.h>
-#include <SDL3/SDL_blendmode.h>
+#include <SDL3/SDL_main.h>
 #include <SDL3/SDL_render.h>
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_timer.h>
+#include <SDL3/SDL_video.h>
+#include <glib.h>
 
 #include <string.h>
 
@@ -27,12 +28,12 @@ App app = {
 
 static void usage(void)
 {
-    puts(
-        "usage: orpheus [--config FILE] [--runtime DIR] [FILE|DIR...]\n"
-        "  --config FILE   use FILE instead of $XDG_CONFIG_HOME/orpheus/init.lua\n"
-        "  --runtime DIR   load runtime modules from DIR before the embedded copy\n"
-        "  --version       print the version"
-    );
+    puts("usage: orpheus [--config FILE] [--runtime DIR] [FILE|DIR...]\n"
+         "  --config FILE   use FILE instead of "
+         "$XDG_CONFIG_HOME/orpheus/init.lua\n"
+         "  --runtime DIR   load runtime modules from DIR before the embedded "
+         "copy\n"
+         "  --version       print the version");
 }
 
 static void mods_string(SDL_Keymod m, char* buf, size_t n)
@@ -73,29 +74,21 @@ static void dispatch(const SDL_Event* e)
         break;
 
     case SDL_EVENT_MOUSE_MOTION:
-        script_event("mouse_move", "nn",
-            (double)e->motion.x,
-            (double)e->motion.y
-        );
+        script_event("mouse_move", "nn", (double)e->motion.x,
+                     (double)e->motion.y);
         break;
 
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
     case SDL_EVENT_MOUSE_BUTTON_UP:
-        script_event(e->type == SDL_EVENT_MOUSE_BUTTON_DOWN ? "mouse_down" : "mouse_up", "nnii",
-            (double)e->button.x,
-            (double)e->button.y,
-            (int)e->button.button,
-            (int)e->button.clicks
-        );
+        script_event(e->type == SDL_EVENT_MOUSE_BUTTON_DOWN ? "mouse_down"
+                                                            : "mouse_up",
+                     "nnii", (double)e->button.x, (double)e->button.y,
+                     (int)e->button.button, (int)e->button.clicks);
         break;
 
     case SDL_EVENT_MOUSE_WHEEL:
-        script_event("wheel", "nnnn",
-            (double)e->wheel.x,
-            (double)e->wheel.y,
-            (double)e->wheel.mouse_x,
-            (double)e->wheel.mouse_y
-        );
+        script_event("wheel", "nnnn", (double)e->wheel.x, (double)e->wheel.y,
+                     (double)e->wheel.mouse_x, (double)e->wheel.mouse_y);
         break;
 
     case SDL_EVENT_KEY_DOWN:
@@ -115,11 +108,8 @@ static void dispatch(const SDL_Event* e)
 
         key[i] = 0;
         mods_string(e->key.mod, mods, sizeof mods);
-        script_event(e->type == SDL_EVENT_KEY_DOWN ? "key_down" : "key_up", "ssb",
-            key,
-            mods,
-            (int)e->key.repeat
-        );
+        script_event(e->type == SDL_EVENT_KEY_DOWN ? "key_down" : "key_up",
+                     "ssb", key, mods, (int)e->key.repeat);
         break;
     }
 
@@ -128,12 +118,10 @@ static void dispatch(const SDL_Event* e)
         break;
 
     case SDL_EVENT_WINDOW_RESIZED:
-        script_event("resize", "ii", 
-            (int)e->window.data1,
-            (int)e->window.data2
-        );
+        script_event("resize", "ii", (int)e->window.data1,
+                     (int)e->window.data2);
         break;
-        
+
     case SDL_EVENT_WINDOW_FOCUS_GAINED:
     case SDL_EVENT_WINDOW_FOCUS_LOST:
         script_event("focus", "b", e->type == SDL_EVENT_WINDOW_RESIZED);
@@ -159,12 +147,11 @@ static void run(void)
     while (app.running)
     {
         bool active = SDL_GetTicksNS() - last_input < ACTIVE_NS;
-        Uint64 frame_ns = SDL_NS_PER_SECOND / (Uint64)(active ? app.fps : app.idle_fps);
+        Uint64 frame_ns =
+            SDL_NS_PER_SECOND / (Uint64)(active ? app.fps : app.idle_fps);
         SDL_WindowFlags wf = SDL_GetWindowFlags(app.window);
-        bool hidden = (wf & (
-            SDL_WINDOW_MINIMIZED |
-            SDL_WINDOW_HIDDEN |
-            SDL_WINDOW_OCCLUDED)) != 0;
+        bool hidden = (wf & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN |
+                             SDL_WINDOW_OCCLUDED)) != 0;
 
         if (hidden)
         {
@@ -191,7 +178,7 @@ static void run(void)
             got = app.running && SDL_PollEvent(&e);
         }
 
-        while(g_main_context_iteration(NULL, FALSE))
+        while (g_main_context_iteration(NULL, FALSE))
         {
         }
 
@@ -271,7 +258,8 @@ int main(int argc, char** argv)
         die("SDL_Init: %s", SDL_GetError());
     }
 
-    if (!SDL_CreateWindowAndRenderer("orpheus", 960, 600, SDL_WINDOW_RESIZABLE, &app.window, &app.renderer))
+    if (!SDL_CreateWindowAndRenderer("orpheus", 960, 600, SDL_WINDOW_RESIZABLE,
+                                     &app.window, &app.renderer))
     {
         die("could not create window: %s", SDL_GetError());
     }
@@ -290,6 +278,7 @@ int main(int argc, char** argv)
 
     script_shutdown();
     audio_shutdown();
+    font_shutdown();
     SDL_DestroyRenderer(app.renderer);
     SDL_DestroyWindow(app.window);
     SDL_Quit();
