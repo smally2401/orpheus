@@ -650,6 +650,81 @@ ui.Slider = Widget:extend {
 	end,
 }
 
+local function utf8_drop_last(s)
+	local n = utf8.offset(s, -1)
+	return n and s:sub(1, n - 1) or ""
+end
+
+ui.TextInput = Widget:extend {
+	framed = true,
+	focusable = true,
+	wants_text = true,
+	cursor = "text",
+	init = function(self)
+		self.text = self.text or ""
+	end,
+	set_text = function(self, t)
+		if t == self.text then
+			return
+		end
+		self.text = t
+		if self.on_change then
+			self:on_change(t)
+		end
+	end,
+	draw = function(self, x, y, w, h)
+		gfx.rect(x, y, w, h, self:get("bg", "panel"))
+		local font, pad = font_of(self), self:get("padding") or theme.padding
+		local text = self.text
+		local _, th = gfx.measure("Ag", font)
+		local ty = math.floor(y + (h - th) / 2)
+		if text == "" and not self:is_focused() then
+			local ph = self:get("placeholder")
+			if ph then
+				gfx.text(gfx.fit(ph, w - pad * 2, font), x + pad, ty, self:get("dim", "dim"), font)
+			end
+		else
+			local tw = gfx.measure(text, font)
+			local ox = math.min(0, (w - pad * 2 - 2) - tw)
+			gfx.text(text, x + pad + ox, ty, self:get("fg", "fg"), font)
+			if self:is_focused() and (O.time() * 2) % 2 < 1.3 then
+				gfx.rect(x + pad + ox + tw + 1, ty, 1, th, self:get("caret", "accent"))
+			end
+		end
+		if self:is_focused() then
+			gfx.outline(x, y, w, h, self:get("focus_border", "accent"), 1)
+		end
+	end,
+	on_text = function(self, t)
+		self:set_text(self.text .. t)
+	end,
+	on_key = function(self, key, mods, combo)
+		if key == "backspace" then
+			if mods:find("ctrl") then
+				self:set_text("")
+			else
+				self:set_text(utf8_drop_last(self.text))
+			end
+		elseif key == "return" or key == "keypad enter" then
+			if self.on_submit then
+				self:on_submit(self.text)
+			end
+		elseif key == "escape" then
+			if self.on_cancel then
+				self:on_cancel()
+			end
+			ui.set_focus(nil)
+		elseif combo == "ctrl+v" then
+			self:set_text(self.text .. O.window.clipboard():gsub("[\r\n]", " "))
+		elseif combo == "ctrl+c" then
+			O.window.clipboard(self.text)
+		elseif (#key == 1 or key == "space") and not mods:find("ctrl") and not mods:find("alt") then
+		else
+			return false
+		end
+	end,
+}
+
 ui.Image = Widget:extend {
 	framed = true,
 	fit = "contain",
@@ -1011,6 +1086,183 @@ O.on("focus", function(gained)
 	end
 end)
 
+function ui.popup(items, x, y)
+	local font = theme.font
+	local rh = ui.row_height(font)
+	local pad = theme.padding
+	local w = 120
+	for _, it in ipairs(items) do
+		if type(it) == "table" then
+			w = math.max(w, gfx.measure(it.text, font) + pad * 2 + 20)
+		end
+	end
+	local h = 0
+	for _, it in ipairs(items) do
+		h = h + (it == "-" and 7 or rh)
+	end
+	local W, H = O.window.size()
+	x = math.max(0, math.min(x or ui.mouse_x, W - w))
+	y = math.max(0, math.min(y or ui.mouse_y, H - h - 2))
+	local menu
+	menu = ui.Widget {
+		x = x,
+		y = y,
+		w = w,
+		h = h + 2,
+		modal = false,
+		bg = function()
+			return theme.panel
+		end,
+		border_width = 1,
+		item_at = function(self, ly)
+			local yy = 1
+			for i, it in ipairs(items) do
+				local ih = it == "-" and 7 or rh
+				if ly >= yy and ly < yy + ih then
+					return it ~= "-" and i or nil
+				end
+				yy = yy + ih
+			end
+		end,
+		render = function(self, rx, ry, rw)
+			local hover = self:is_hovered() and self:item_at(ui.mouse_y - ry)
+			local yy = ry + 1
+			for i, it in ipairs(items) do
+				if it == "-" then
+					gfx.rect(rx + 4, yy + 3, rw - 8, 1, theme.border)
+					yy = yy + 7
+				else
+					if hover == i then
+						gfx.rect(rx + 1, yy, rw - 2, rh, theme.selection)
+					end
+					local fg = it.disabled and theme.dim or theme.fg
+					gfx.text(it.checked and "\u{2713}" or "", rx + pad, yy + (rh - gfx.line_height(font)) / 2,
+						theme.accent, font)
+					draw_aligned(it.text, rx + 14, yy, rw - 14, rh, fg, font, "left", pad)
+					yy = yy + rh
+				end
+			end
+		end,
+		on_mouse_move = function() end,
+		on_click = function(self, _, ly)
+			local i = self:item_at(ly)
+			if not i then
+				return
+			end
+			local it = items[i]
+			if it.disabled then
+				return
+			end
+			ui.close(self)
+			if it.action then
+				it.action(it)
+			end
+		end
+	}
+	return ui.open(menu)
+end
+
+function ui.prompt(title, default, fn)
+	local W, H = O.window.size()
+	local box
+	local input = ui.TextInput {
+		x = 10,
+		y = 36,
+		w = -10,
+		h = 28,
+		text = default or "",
+		on_submit = function(self, t)
+			ui.close(box)
+			if t ~= "" then
+				fn(t)
+			end
+		end,
+		on_cancel = function()
+			ui.close(box)
+		end,
+	}
+	box = ui.Widget {
+		x = function(_, pw)
+			return math.floor((pw - 360) / 2)
+		end,
+		y = function(_, _, ph)
+			return math.floor(ph / 3)
+		end,
+		w = 360,
+		h = 110,
+		bg = function()
+			return theme.panel
+		end,
+		border_width = 1,
+		children = {
+			ui.Label {
+				x = 10,
+				y = 6,
+				w = -10,
+				h = 26,
+				text = title,
+			},
+			input,
+			ui.Button {
+				x = -10,
+				y = -8,
+				w = 80,
+				h = 28,
+				text = "ok",
+				action = function()
+					input:on_submit(input.text)
+				end
+			},
+			ui.Button {
+				x = -96,
+				y = -8,
+				w = 80,
+				h = 28,
+				text = "cancel",
+				action = function()
+					ui.close(box)
+				end
+			},
+		},
+	}
+	ui.open(box)
+	ui.set_focus(input)
+	return box
+end
+
+function ui.notify(text, seconds, color)
+	text = tostring(text):match("[^\n]*")
+	local toast
+	toast = ui.Label {
+		modal = false,
+		dismissable = true,
+		pass_through = true,
+		x = function(self, pw)
+			return math.floor((pw - self.tw) / 2)
+		end,
+		y = -70,
+		h = 30,
+		w = function(self)
+			return self.tw
+		end,
+		tw = math.min(gfx.measure(text) + 24, 700),
+		align = "center",
+		padding = 8,
+		text = text,
+		fg = color or theme.fg,
+		bg = function()
+			return theme.panel
+		end,
+		border = color or theme.border,
+		border_width = 1,
+	}
+	ui.open(toast)
+	O.after(seconds or 3, function()
+		ui.close(toast)
+	end)
+	return toast
+end
+
 ui.root = ui.Box {
 	id = "root",
 	border_width = 0,
@@ -1018,5 +1270,8 @@ ui.root = ui.Box {
 }
 
 O.on("draw", ui.draw)
+O.on("error", function(msg)
+	ui.notify(msg, 6, theme.error)
+end)
 
 return ui
