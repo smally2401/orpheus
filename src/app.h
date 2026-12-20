@@ -1,9 +1,10 @@
 #ifndef ORPHEUS_APP_H
 #define ORPHEUS_APP_H
 
-#include <SDL3/SDL.h>
-#include <lua5.4/lua.h>
 #include <stdbool.h>
+
+#include <SDL3/SDL.h>
+#include <lua.h>
 
 #define ORPHEUS_VERSION "0.2.0"
 

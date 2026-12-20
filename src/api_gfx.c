@@ -1,10 +1,6 @@
-#include "api.h"
-
-#include "app.h"
-#include "font.h"
-#include "lauxlib.h"
-#include "lua.h"
-#include "tags.h"
+#include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_iostream.h>
@@ -14,8 +10,14 @@
 #include <SDL3/SDL_surface.h>
 #include <SDL3_image/SDL_image.h>
 #include <glib.h>
+#include <glib/gtypes.h>
+#include <lauxlib.h>
+#include <lua.h>
 
-#include <string.h>
+#include "api.h"
+#include "app.h"
+#include "font.h"
+#include "tags.h"
 
 #define FONT_MT "orpheus.Font"
 #define IMAGE_MT "orpheus.Image"
@@ -81,17 +83,17 @@ SDL_FColor api_check_color(lua_State* L, int idx)
 
         if (n == 3 || n == 4)
         {
-            c.r = v[0] / 15.0f;
-            c.g = v[1] / 15.0f;
-            c.b = v[2] / 15.0f;
-            c.a = n == 4 ? v[3] : 1;
+            c.r = (float)v[0] / 15.0f;
+            c.g = (float)v[1] / 15.0f;
+            c.b = (float)v[2] / 15.0f;
+            c.a = n == 4 ? (float)v[3] / 15.0f : 1;
         }
         else if (n == 6 || n == 8)
         {
-            c.r = (v[0] * 16 + v[1]) / 255.0f;
-            c.g = (v[2] * 16 + v[3]) / 255.0f;
-            c.b = (v[4] * 16 + v[5]) / 255.0f;
-            c.a = n == 8 ? (v[6] * 16 + v[7]) / 255.0f : 1;
+            c.r = (float)(v[0] * 16 + v[1]) / 255.0f;
+            c.g = (float)(v[2] * 16 + v[3]) / 255.0f;
+            c.b = (float)(v[4] * 16 + v[5]) / 255.0f;
+            c.a = n == 8 ? (float)(v[6] * 16 + v[7]) / 255.0f : 1;
         }
         else
         {

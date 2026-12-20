@@ -30,7 +30,10 @@ if #O.args > 0 then
 			t = O.library.get(first)
 		else
 			for _, tr in ipairs(O.library.tracks) do
-				if tr.path:sub(1, #first + 1) == first .. "/" then t = tr break end
+				if tr.path:sub(1, #first + 1) == first .. "/" then
+					t = tr
+					break
+				end
 			end
 		end
 		if t then O.player.play(O.library.all, O.library.all:index_of(t)) end

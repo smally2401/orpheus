@@ -1,20 +1,21 @@
 #include "tags.h"
 
-#include "util.h"
-
-#include <glib.h>
-#include <glib/gstdio.h>
-
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include <glib.h>
+#include <glib/gstdio.h>
+#include <glib/gtypes.h>
+
+#include "util.h"
+
 #define MAX_TAG_BYTES (64u * 1024u * 1024u)
 
 typedef struct
-{   
+{
     TagFn fn;
     void* ud;
     bool want_picture;
@@ -26,46 +27,35 @@ typedef struct
 
 static uint32_t be32(const unsigned char* p)
 {
-    return (uint32_t)p[0] << 24
-        | (uint32_t)p[1] << 16
-        | (uint32_t)p[2] << 8
-        | p[3];
+    return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 |
+           p[3];
 }
 
 static uint32_t be24(const unsigned char* p)
 {
-    return (uint32_t)p[0] << 16
-        | (uint32_t)p[1] << 8
-        | p[2];
+    return (uint32_t)p[0] << 16 | (uint32_t)p[1] << 8 | p[2];
 }
-
 
 static uint32_t le32(const unsigned char* p)
 {
-    return (uint32_t)p[3] << 24
-        | (uint32_t)p[2] << 16
-        | (uint32_t)p[1] << 8
-        | p[0];
+    return (uint32_t)p[3] << 24 | (uint32_t)p[2] << 16 | (uint32_t)p[1] << 8 |
+           p[0];
 }
 
 static uint32_t le16(const unsigned char* p)
 {
-    return (uint32_t)p[1] << 8
-        | p[0];
+    return (uint32_t)p[1] << 8 | p[0];
 }
 
 static uint64_t le64(const unsigned char* p)
 {
-    return (uint64_t)le32(p + 4) << 32
-        | le32(p);
+    return (uint64_t)le32(p + 4) << 32 | le32(p);
 }
 
 static uint32_t syncsafe(const unsigned char* p)
 {
-    return (uint32_t)(p[0] & 0x7f) << 21
-        | (uint32_t)(p[1] & 0x7f) << 14
-        | (uint32_t)(p[2] & 0x7f) << 7
-        | (p[3] & 0x7f);
+    return (uint32_t)(p[0] & 0x7f) << 21 | (uint32_t)(p[1] & 0x7f) << 14 |
+           (uint32_t)(p[2] & 0x7f) << 7 | (p[3] & 0x7f);
 }
 
 static bool read_at(FILE* f, long off, void* buf, size_t n)
@@ -131,7 +121,8 @@ static void emit_duration(Ctx* c, double secs)
     c->fn("duration", buf, c->ud);
 }
 
-static void offer_picture(Ctx* c, int type, const unsigned char* data, size_t len)
+static void offer_picture(Ctx* c, int type, const unsigned char* data,
+                          size_t len)
 {
     if (!c->want_picture || len == 0)
     {
@@ -152,17 +143,17 @@ static void offer_picture(Ctx* c, int type, const unsigned char* data, size_t le
 
 static char* to_utf8(const unsigned char* s, size_t n, int enc)
 {
-    const char* from =
-        enc == 0 ? "ISO-8859-1" :
-        enc == 1 ? "UTF-16" :
-        enc == 2 ? "UTF-16BE" :
-        NULL;
+    const char* from = enc == 0   ? "ISO-8859-1"
+                       : enc == 1 ? "UTF-16"
+                       : enc == 2 ? "UTF-16BE"
+                                  : NULL;
 
     gsize len = n;
     char* raw;
     if (from)
     {
-        raw = g_convert((const char*)s, (gssize)n, "UTF-8", from, NULL, &len, NULL);
+        raw = g_convert((const char*)s, (gssize)n, "UTF-8", from, NULL, &len,
+                        NULL);
         if (!raw)
         {
             return NULL;
@@ -210,14 +201,16 @@ static char* to_utf8(const unsigned char* s, size_t n, int enc)
     return g_strstrip(g_string_free(out, FALSE));
 }
 
-static size_t enc_strlen(const unsigned char* s, size_t n, int enc, size_t* skip)
+static size_t enc_strlen(const unsigned char* s, size_t n, int enc,
+                         size_t* skip)
 {
     size_t i;
     if (enc == 1 || enc == 2)
     {
         for (i = 0; i + 1 < n; i += 2)
         {
-            if (s[i] == 0 && s[i + 1] == 0) {
+            if (s[i] == 0 && s[i + 1] == 0)
+            {
                 *skip = i + 2;
                 return i;
             }
@@ -242,29 +235,29 @@ static size_t enc_strlen(const unsigned char* s, size_t n, int enc, size_t* skip
 static const char* id3_key(const char* id)
 {
     static const char* map[][2] = {
-        { "TIT2", "title" },
-        { "TPE1", "artist" },
-        { "TALB", "album" },
+        { "TIT2", "title"       },
+        { "TPE1", "artist"      },
+        { "TALB", "album"       },
         { "TPE2", "albumartist" },
         { "TRCK", "tracknumber" },
-        { "TPOS", "discnumber" },
-        { "TDRC", "date" },
-        { "TYER", "date" },
-        { "TCON", "genre" },
-        { "TCOM", "composer" },
-        { "TIT1", "grouping" },
-        { "TBPM", "bpm" },
-        { "TPUB", "label" },
-        { "TIT3", "subtitle" },
-        { "TT2", "title" },
-        { "TP1", "artist" },
-        { "TAL", "album" },
-        { "TP2", "albumartist" },
-        { "TRK", "tracknumber" },
-        { "TPA", "discnumber" },
-        { "TYE", "date" },
-        { "TCO", "genre" },
-        { "TCM", "composer" },
+        { "TPOS", "discnumber"  },
+        { "TDRC", "date"        },
+        { "TYER", "date"        },
+        { "TCON", "genre"       },
+        { "TCOM", "composer"    },
+        { "TIT1", "grouping"    },
+        { "TBPM", "bpm"         },
+        { "TPUB", "label"       },
+        { "TIT3", "subtitle"    },
+        { "TT2",  "title"       },
+        { "TP1",  "artist"      },
+        { "TAL",  "album"       },
+        { "TP2",  "albumartist" },
+        { "TRK",  "tracknumber" },
+        { "TPA",  "discnumber"  },
+        { "TYE",  "date"        },
+        { "TCO",  "genre"       },
+        { "TCM",  "composer"    },
     };
 
     for (size_t i = 0; i < sizeof map / sizeof map[0]; i++)
@@ -294,7 +287,8 @@ static size_t unsync(unsigned char* b, size_t n)
     return o;
 }
 
-static void id3_frame(Ctx* c, const char* id, unsigned char* d, size_t n, int ver)
+static void id3_frame(Ctx* c, const char* id, unsigned char* d, size_t n,
+                      int ver)
 {
     if (n < 1)
     {
@@ -510,21 +504,22 @@ static void read_id3v1(Ctx* c, FILE* f)
         return;
     }
 
-    struct {
+    struct
+    {
         const char* key;
         int off;
         int len;
     } fields[] = {
-        { "title", 3, 30 },
+        { "title",  3,  30 },
         { "artist", 33, 30 },
-        { "album", 63, 30 },
-        { "date", 93 , 4},
+        { "album",  63, 30 },
+        { "date",   93, 4  },
     };
 
     for (size_t i = 0; i < 4; i++)
     {
         size_t l = 0;
-        while (l < (size_t)fields[i].len && t[fields[i].off + l])
+        while (l < (size_t)fields[i].len && t[(size_t)fields[i].off + l])
         {
             l++;
         }
@@ -550,16 +545,21 @@ static double mp3_duration(FILE* f, long start, long fsize)
 {
 
     static const int br_tab[2][3][15] = {
-        { { 0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448 },
-          { 0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384 },
-          { 0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320 } },
+        { { 0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416,
+            448 },
+         { 0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384 },
+         { 0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256,
+            320 }                                                         },
         { { 0, 32, 48, 56, 64, 80, 96, 112, 128, 144, 160, 176, 192, 224, 256 },
-          { 0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160 },
-          { 0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160 } },
+         { 0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160 },
+         { 0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160 } },
     };
 
     static const int sr_tab[3] = { 44100, 48000, 32000 };
-    enum { WIN = 65536 };
+    enum
+    {
+        WIN = 65536
+    };
     unsigned char* b = xmalloc(WIN);
     if (fseek(f, start, SEEK_SET) != 0)
     {
@@ -591,20 +591,19 @@ static double mp3_duration(FILE* f, long start, long fsize)
         int li = 3 - layer;
         int br = br_tab[mpeg1 ? 0 : 1][li][bri] * 1000;
         int sr = sr_tab[sri] >> (v == 3 ? 0 : v == 2 ? 1 : 2);
-        int spf = li == 0 ? 382 : (li == 2 && !mpeg1) ? 576 : 1152;
-        size_t flen = li == 0 ?
-            (size_t)(12 * br / sr + pad) * 4 :
-            (size_t)(spf / 8 * br / sr + pad);
+        int spf = li == 0 ? 384 : (li == 2 && !mpeg1) ? 576 : 1152;
+        size_t flen = li == 0 ? (size_t)(12 * br / sr + pad) * 4
+                              : (size_t)(spf / 8 * br / sr + pad);
 
-        if (i + flen + 2 <= n && (b[i + flen] != 0xFF 
-            || (b[i + flen + 1] & 0xE0) != 0xE0))
+        if (i + flen + 2 <= n &&
+            (b[i + flen] != 0xFF || (b[i + flen + 1] & 0xE0) != 0xE0))
         {
             continue;
         }
 
         size_t xo = i + (mpeg1 ? (mono ? 21 : 36) : (mono ? 13 : 21));
         if (xo + 12 <= n &&
-            (!memcmp(b + xo, "Xing", 4) || !memcmp(b + xo, "Info", 4))) 
+            (!memcmp(b + xo, "Xing", 4) || !memcmp(b + xo, "Info", 4)))
         {
             if (be32(b + xo + 4) & 1)
             {
@@ -626,7 +625,7 @@ static double mp3_duration(FILE* f, long start, long fsize)
             audio -= 128;
         }
 
-        result = audio * 8.0 / br;
+        result = (double)audio * 8.0 / br;
         break;
     }
 
@@ -716,7 +715,8 @@ static void parse_vorbis_comments(Ctx* c, const unsigned char* b, size_t n)
         }
         else
         {
-            char* val = g_utf8_make_valid(eq + 1, (gssize)(l - (size_t)(eq + 1 - s)));
+            char* val =
+                g_utf8_make_valid(eq + 1, (gssize)(l - (size_t)(eq + 1 - s)));
             emit(c, key, val);
             g_free(val);
         }
@@ -758,7 +758,8 @@ static void read_flac(Ctx* c, FILE* f, long off)
             uint32_t rate = be32(b + 10) >> 12;
             if (rate)
             {
-                uint64_t total = ((uint64_t)(b[13] & 0x0f) << 32) | be32(b + 14);
+                uint64_t total =
+                    ((uint64_t)(b[13] & 0x0f) << 32) | be32(b + 14);
                 emit_duration(c, (double)total / rate);
             }
         }
@@ -884,7 +885,7 @@ static void read_ogg(Ctx* c, FILE* f)
             break;
         }
     }
-    
+
     free(t);
 }
 
@@ -917,13 +918,13 @@ static void read_wav(Ctx* c, FILE* f, long fsz)
             if (b && !memcmp(b, "INFO", 4))
             {
                 static const char* map[][2] = {
-                    { "INAM", "title" },
-                    { "IART", "artist" },
-                    { "IPRD", "album" },
-                    { "ICRD", "date" },
-                    { "IGNR", "genre" },
+                    { "INAM", "title"       },
+                    { "IART", "artist"      },
+                    { "IPRD", "album"       },
+                    { "ICRD", "date"        },
+                    { "IGNR", "genre"       },
                     { "ITRK", "tracknumber" },
-                    { "ICMT", "comment" },
+                    { "ICMT", "comment"     },
                 };
 
                 for (size_t p = 4; p + 8 <= len;)
@@ -938,8 +939,8 @@ static void read_wav(Ctx* c, FILE* f, long fsz)
                     {
                         if (!memcmp(b + p, map[k][0], 4))
                         {
-                            char* v = 
-                                to_utf8(b + p + 8, strnlen((char*)b + p + 8, sl), 3);
+                            char* v = to_utf8(b + p + 8,
+                                              strnlen((char*)b + p + 8, sl), 3);
 
                             if (v)
                             {
@@ -956,7 +957,8 @@ static void read_wav(Ctx* c, FILE* f, long fsz)
 
             free(b);
         }
-        else if ((!memcmp(h, "id3 ", 4) || !memcmp(h, "ID3 ", 4)) && len < MAX_TAG_BYTES)
+        else if ((!memcmp(h, "id3 ", 4) || !memcmp(h, "ID3 ", 4)) &&
+                 len < MAX_TAG_BYTES)
         {
             unsigned char* b = read_alloc(f, off + 8, len);
             if (b)

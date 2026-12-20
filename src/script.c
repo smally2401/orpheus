@@ -1,18 +1,19 @@
 #include "script.h"
 
-#include "api.h"
-#include "app.h"
-#include "util.h"
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include <glib.h>
 #include <lauxlib.h>
 #include <lua.h>
 #include <lualib.h>
 
-#include <stdarg.h>
-#include <stddef.h>
-#include <stdlib.h>
-#include <string.h>
+#include "api.h"
+#include "app.h"
+#include "util.h"
 
 typedef struct
 {
@@ -62,6 +63,7 @@ bool script_pcall(lua_State* L, int nargs, int nres)
     lua_pushcfunction(L, traceback);
     lua_insert(L, base);
     int r = lua_pcall(L, nargs, nres, base);
+    lua_remove(L, base);
     if (r != LUA_OK)
     {
         log_msg("lua: %s", lua_tostring(L, -1));

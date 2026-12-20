@@ -1,16 +1,19 @@
-#include "api.h"
-
-#include "app.h"
-#include "glib-object.h"
-#include "glib.h"
-#include "lauxlib.h"
-#include "lua.h"
-#include "script.h"
-
-#include <gio/gio.h>
-#include <glib/gstdio.h>
-
+#include <stdbool.h>
 #include <string.h>
+#include <sys/stat.h>
+
+#include <SDL3/SDL_timer.h>
+#include <gio/gio.h>
+#include <glib-object.h>
+#include <glib.h>
+#include <glib/gstdio.h>
+#include <glib/gtypes.h>
+#include <lauxlib.h>
+#include <lua.h>
+
+#include "api.h"
+#include "app.h"
+#include "script.h"
 
 typedef struct
 {

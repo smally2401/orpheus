@@ -2,3 +2,4 @@ build/
 orpheus
 dev/
 .cache/
+compile_commands.json

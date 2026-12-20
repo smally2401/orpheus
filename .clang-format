@@ -5,3 +5,20 @@ IndentWidth: 4
 AllowShortFunctionsOnASingleLine: None
 Cpp11BracedListStyle: false
 AlignArrayOfStructures: Left
+
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeIsMainRegex: "$"
+
+IncludeCategories:
+    - Regex: '^<(assert|complex|ctype|errno|fenv|float|inttypes|iso646|limits|locale|math|setjmp|signal|stdalign|stdarg|stdatomic|stdbool|stddef|stdint|stdio|stdlib|stdnoreturn|string|tgmath|threads|time|uchar|wchar|wctype|aio|arpa/inet|cpio|dirent|dlfcn|fcntl|fmtmsg|fnmatch|ftw|glob|grp|iconv|langinfo|libgen|monetary|mqueue|ndbm|net/if|netdb|netinet/in|netinet/tcp|nl_types|poll|pthread|pwd|regex|sched|search|semaphore|spawn|strings|stropts|syslog|tar|termios|trace|ulimit|unistd|utime|utmpx|wordexp)\.h>$|^<sys/.*\.h>$'
+      Priority: 2
+
+    - Regex: "^<.*>"
+      Priority: 3
+
+    - Regex: '^"(stb_truetype|miniaudio)\.h"$'
+      Priority: 4
+
+    - Regex: '^".*"'
+      Priority: 5

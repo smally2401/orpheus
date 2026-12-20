@@ -1,8 +1,6 @@
-#include "api.h"
+#include <stdbool.h>
+#include <stddef.h>
 
-#include "app.h"
-#include "lauxlib.h"
-#include "lua.h"
 #include <SDL3/SDL_clipboard.h>
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_mouse.h>
@@ -10,6 +8,11 @@
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_surface.h>
 #include <SDL3/SDL_video.h>
+#include <lauxlib.h>
+#include <lua.h>
+
+#include "api.h"
+#include "app.h"
 
 static int l_size(lua_State* L)
 {
@@ -23,13 +26,15 @@ static int l_size(lua_State* L)
 
 static int l_set_size(lua_State* L)
 {
-    SDL_SetWindowSize(app.window, (int)luaL_checkinteger(L, 1), (int)luaL_checkinteger(L, 2));
+    SDL_SetWindowSize(app.window, (int)luaL_checkinteger(L, 1),
+                      (int)luaL_checkinteger(L, 2));
     return 0;
 }
 
 static int l_set_min_size(lua_State* L)
 {
-    SDL_SetWindowMinimumSize(app.window, (int)luaL_checkinteger(L, 1), (int)luaL_checkinteger(L, 2));
+    SDL_SetWindowMinimumSize(app.window, (int)luaL_checkinteger(L, 1),
+                             (int)luaL_checkinteger(L, 2));
     return 0;
 }
 
@@ -46,7 +51,8 @@ static int l_fullscreen(lua_State* L)
         SDL_SetWindowFullscreen(app.window, lua_toboolean(L, 1));
     }
 
-    lua_pushboolean(L, (SDL_GetWindowFlags(app.window) & SDL_WINDOW_FULLSCREEN) != 0);
+    lua_pushboolean(
+        L, (SDL_GetWindowFlags(app.window) & SDL_WINDOW_FULLSCREEN) != 0);
     return 1;
 }
 
@@ -108,22 +114,13 @@ static int l_clipboard(lua_State* L)
 static int l_cursor(lua_State* L)
 {
     static const char* names[] = {
-        "arrow",
-        "hand",
-        "text",
-        "ew",
-        "ns",
-        "move",
-        NULL,
+        "arrow", "hand", "text", "ew", "ns", "move", NULL,
     };
 
     static const SDL_SystemCursor ids[] = {
-        SDL_SYSTEM_CURSOR_DEFAULT,
-        SDL_SYSTEM_CURSOR_POINTER,
-        SDL_SYSTEM_CURSOR_TEXT,
-        SDL_SYSTEM_CURSOR_EW_RESIZE,
-        SDL_SYSTEM_CURSOR_NS_RESIZE,
-        SDL_SYSTEM_CURSOR_MOVE,
+        SDL_SYSTEM_CURSOR_DEFAULT,   SDL_SYSTEM_CURSOR_POINTER,
+        SDL_SYSTEM_CURSOR_TEXT,      SDL_SYSTEM_CURSOR_EW_RESIZE,
+        SDL_SYSTEM_CURSOR_NS_RESIZE, SDL_SYSTEM_CURSOR_MOVE,
     };
 
     static SDL_Cursor* cache[6];
@@ -153,18 +150,18 @@ static int l_screenshot(lua_State* L)
 void api_window_open(lua_State* L)
 {
     static const luaL_Reg fns[] = {
-        { "size", l_size },
-        { "set_size", l_set_size },
+        { "size",         l_size         },
+        { "set_size",     l_set_size     },
         { "set_min_size", l_set_min_size },
-        { "set_title", l_set_title },
-        { "fullscreen", l_fullscreen },
-        { "set_fps", l_set_fps },
-        { "text_input", l_text_input },
-        { "mouse", l_mouse },
-        { "clipboard", l_clipboard },
-        { "cursor", l_cursor },
-        { "screenshot", l_screenshot },
-        { NULL, NULL },
+        { "set_title",    l_set_title    },
+        { "fullscreen",   l_fullscreen   },
+        { "set_fps",      l_set_fps      },
+        { "text_input",   l_text_input   },
+        { "mouse",        l_mouse        },
+        { "clipboard",    l_clipboard    },
+        { "cursor",       l_cursor       },
+        { "screenshot",   l_screenshot   },
+        { NULL,           NULL           },
     };
 
     luaL_newlib(L, fns);

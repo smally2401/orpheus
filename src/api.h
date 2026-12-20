@@ -2,8 +2,8 @@
 #define ORPHEUS_API_H
 
 #include <SDL3/SDL.h>
-#include <lua.h>
 #include <lauxlib.h>
+#include <lua.h>
 
 void api_gfx_open(lua_State* L);
 void api_window_open(lua_State* L);

@@ -7,8 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.2.0] - 2026-12-dd
 
+### Added
+
+- Fonts
+- Images
+- Text input
+- Popups
+- Child processes
+
+### Changed
+
+- Runtime is now embedded into the program
+
 ## [0.1.0] - 2026-11-14
 
 ### Added
 
-- First public release of orpheus.
+- First public release of orpheus

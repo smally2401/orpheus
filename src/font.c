@@ -1,18 +1,23 @@
 #include "font.h"
 
-#include "stb_truetype.h"
-#include "util.h"
+#include <math.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include <SDL3/SDL_blendmode.h>
 #include <SDL3/SDL_pixels.h>
+#include <SDL3/SDL_rect.h>
 #include <SDL3/SDL_render.h>
 #include <SDL3/SDL_surface.h>
 #include <fontconfig/fontconfig.h>
 #include <glib.h>
+#include <glib/gtypes.h>
 
-#include <math.h>
-#include <stdint.h>
-#include <string.h>
+#include "stb_truetype.h"
+
+#include "util.h"
 
 #define PAGE_SIZE 1024
 #define MAX_FACES 16

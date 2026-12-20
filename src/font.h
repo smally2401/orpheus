@@ -1,9 +1,10 @@
 #ifndef ORPHEUS_FONT_H
 #define ORPHEUS_FONT_H
 
-#include <SDL3/SDL.h>
-#include <stdbool.h>
 #include <stddef.h>
+
+#include <SDL3/SDL_pixels.h>
+#include <SDL3/SDL_render.h>
 
 typedef struct Font Font;
 

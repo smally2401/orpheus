@@ -1,18 +1,19 @@
+---@diagnostic disable-next-line: undefined-global
 local O = orpheus
 local ui, player, util, theme = O.ui, O.player, O.util, O.theme
 
 local function current_title()
 	local t = player.current
 	if not t then
-        return "orpheus"
-    end
+		return "orpheus"
+	end
 	local s = t.title
 	if t.artist then
-        s = s .. "  \u{2014}  " .. t.artist
-    end
+		s = s .. "  \u{2014}  " .. t.artist
+	end
 	if t.album then
-        s = s .. "  \u{00b7}  " .. t.album
-    end
+		s = s .. "  \u{00b7}  " .. t.album
+	end
 	return s
 end
 
@@ -30,15 +31,15 @@ ui.add(ui.Label {
 	text = function()
 		local lib = O.library
 		if lib.scanning then
-            return string.format("scanning %d / %d", lib.scan_done, lib.scan_total)
-        end
+			return string.format("scanning %d / %d", lib.scan_done, lib.scan_total)
+		end
 		local v = O.view
 		return string.format("%s \u{00b7} %d tracks", v.name, #v.tracks)
 	end,
 })
 
 local function is_current(item)
-    return item == player.current
+	return item == player.current
 end
 
 ui.add(ui.List {
@@ -48,21 +49,22 @@ ui.add(ui.List {
 	items = function() return O.view.tracks end,
 	empty_text = function()
 		if O.library.scanning then
-            return "Scanning\u{2026}"
-        end
+			return "Scanning\u{2026}"
+		end
 		return "No tracks. Drop files here or set orpheus.config.music_dirs"
 	end,
 	columns = {
-		{ title = "#", width = 40, align = "right", get = function(t) return t.track end },
-		{ title = "Title", key = "title" },
+		{ title = "#",      width = 40,    align = "right", get = function(t) return t.track end },
+		{ title = "Title",  key = "title" },
 		{ title = "Artist", key = "artist" },
-		{ title = "Album", key = "album" },
-		{ title = "Time", width = 60, align = "right", get = function(t) return t.duration and util.format_time(t.duration) end },
+		{ title = "Album",  key = "album" },
+		{ title = "Time",   width = 60,    align = "right", get = function(t) return t.duration and
+			util.format_time(t.duration) end },
 	},
 	row_fg = function(_, item)
 		if is_current(item) then
-            return theme.playing
-        end
+			return theme.playing
+		end
 	end,
 	on_activate = function(_, item)
 		player.play(O.view, O.view:index_of(item))
@@ -74,18 +76,20 @@ local controls = ui.add(ui.Box {
 	x = 0, y = "100%-56", w = 0, h = 56,
 })
 
-controls:add(ui.Button { id = "prev", x = 10, y = 12, w = 36, h = 32, icon = ui.icons.prev, action = function() player.prev() end })
+controls:add(ui.Button { id = "prev", x = 10, y = 12, w = 36, h = 32, icon = ui.icons.prev, action = function() player
+		.prev() end })
 controls:add(ui.Button {
 	id = "play", x = 50, y = 12, w = 44, h = 32,
 	icon = function(self, ...)
 		if player.state() == "playing" then
-            return ui.icons.pause(self, ...)
-        end
+			return ui.icons.pause(self, ...)
+		end
 		return ui.icons.play(self, ...)
 	end,
 	action = function() player.toggle() end,
 })
-controls:add(ui.Button { id = "next", x = 98, y = 12, w = 36, h = 32, icon = ui.icons.next, action = function() player.next() end })
+controls:add(ui.Button { id = "next", x = 98, y = 12, w = 36, h = 32, icon = ui.icons.next, action = function() player
+		.next() end })
 
 controls:add(ui.Slider {
 	id = "seek",
@@ -96,8 +100,8 @@ controls:add(ui.Slider {
 	end,
 	on_change = function(_, v, final)
 		if final then
-            player.seek(v * player.duration())
-        end
+			player.seek(v * player.duration())
+		end
 	end,
 })
 
@@ -110,8 +114,8 @@ controls:add(ui.Label {
 		local seek = ui.get("seek")
 		local pos = player.position()
 		if seek and seek.drag_value then
-            pos = seek.drag_value * player.duration()
-        end
+			pos = seek.drag_value * player.duration()
+		end
 		return util.format_time(pos) .. " / " .. util.format_time(player.duration())
 	end,
 })
@@ -136,8 +140,8 @@ O.on("track_changed", function(t)
 	O.window.set_title(t:display() .. " \u{00b7} orpheus")
 	local list = ui.get("tracklist")
 	if list and O.view == player.queue and player.index then
-        list:scroll_to(player.index)
-    end
+		list:scroll_to(player.index)
+	end
 end)
 
 O.on("drop", function(path)

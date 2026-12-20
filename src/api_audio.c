@@ -1,10 +1,11 @@
-#include "api.h"
+#include <stddef.h>
 
+#include <lauxlib.h>
+#include <lua.h>
+
+#include "api.h"
 #include "audio.h"
 #include "tags.h"
-
-#include "lauxlib.h"
-#include "lua.h"
 
 static int l_load(lua_State* L)
 {
@@ -121,18 +122,18 @@ static int l_tags(lua_State* L)
 void api_audio_open(lua_State* L)
 {
     static const luaL_Reg fns[] = {
-        { "load", l_load },
-        { "unload", l_unload },
-        { "play", l_play },
-        { "pause", l_pause },
-        { "stop", l_stop },
-        { "seek", l_seek },
+        { "load",     l_load     },
+        { "unload",   l_unload   },
+        { "play",     l_play     },
+        { "pause",    l_pause    },
+        { "stop",     l_stop     },
+        { "seek",     l_seek     },
         { "position", l_position },
         { "duration", l_duration },
-        { "volume", l_volume },
-        { "state", l_state },
-        { "path", l_path },
-        { NULL, NULL },
+        { "volume",   l_volume   },
+        { "state",    l_state    },
+        { "path",     l_path     },
+        { NULL,       NULL       },
     };
 
     luaL_newlib(L, fns);

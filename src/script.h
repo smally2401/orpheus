@@ -1,9 +1,9 @@
 #ifndef ORPHEUS_SCRIPT_H
 #define ORPHEUS_SCRIPT_H
 
-#include <lua.h>
-
 #include <stdbool.h>
+
+#include <lua.h>
 
 void script_init(int nfiles, char** files);
 void script_shutdown(void);

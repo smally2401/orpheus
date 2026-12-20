@@ -1,3 +1,4 @@
+---@diagnostic disable-next-line: undefined-global
 local O = orpheus
 local gfx = O.gfx
 local theme = O.theme
@@ -189,6 +190,7 @@ function Widget:draw(x, y, w, h)
 	if bg then
 		gfx.rect(x, y, w, h, bg)
 	end
+	---@diagnostic disable-next-line: redundant-parameter
 	self:render(x, y, w, h)
 end
 
@@ -911,6 +913,7 @@ function List:render_row(item, index, x, y, w, h, selected, layout)
 	end
 end
 
+---@diagnostic disable-next-line: duplicate-set-field
 function List:draw(x, y, w, h)
 	gfx.rect(x, y, w, h, self:get("bg", "panel"))
 	local rows = self:rows()
@@ -1163,7 +1166,6 @@ function ui.popup(items, x, y)
 end
 
 function ui.prompt(title, default, fn)
-	local W, H = O.window.size()
 	local box
 	local input = ui.TextInput {
 		x = 10,

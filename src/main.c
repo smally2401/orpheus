@@ -1,22 +1,27 @@
-#include "api.h"
-#include "app.h"
-#include "audio.h"
-#include "font.h"
-#include "script.h"
-#include "util.h"
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include <SDL3/SDL_blendmode.h>
+#include <SDL3/SDL_error.h>
 #include <SDL3/SDL_events.h>
+#include <SDL3/SDL_hints.h>
+#include <SDL3/SDL_init.h>
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_keycode.h>
-#include <SDL3/SDL_main.h>
 #include <SDL3/SDL_render.h>
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_video.h>
 #include <glib.h>
 
-#include <string.h>
+#include "api.h"
+#include "app.h"
+#include "audio.h"
+#include "font.h"
+#include "script.h"
+#include "util.h"
 
 App app = {
     .fps = 60,
@@ -123,7 +128,7 @@ static void dispatch(const SDL_Event* e)
 
     case SDL_EVENT_WINDOW_FOCUS_GAINED:
     case SDL_EVENT_WINDOW_FOCUS_LOST:
-        script_event("focus", "b", e->type == SDL_EVENT_WINDOW_RESIZED);
+        script_event("focus", "b", e->type == SDL_EVENT_WINDOW_FOCUS_GAINED);
         break;
 
     case SDL_EVENT_WINDOW_MOUSE_LEAVE:
@@ -219,6 +224,11 @@ int main(int argc, char** argv)
         {
             i++;
             app.config_file = argv[i];
+        }
+        else if (!strcmp(argv[i], "--runtime") && i + 1 < argc)
+        {
+            i++;
+            app.runtime_dir = argv[i];
         }
         else if (!strcmp(argv[i], "-h") || !strcmp(argv[i], "--help"))
         {

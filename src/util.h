@@ -12,4 +12,4 @@ void* xrealloc(void* p, size_t n);
 char* xstrndup(const char* s, size_t n);
 char* xstrdup(const char* s);
 
- #endif
+#endif
