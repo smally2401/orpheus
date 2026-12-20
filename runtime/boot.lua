@@ -29,8 +29,10 @@ if #O.args > 0 then
 		if st and not st.dir then
 			t = O.library.get(first)
 		else
+			local dir = first:gsub("[/\\]+$", "")
 			for _, tr in ipairs(O.library.tracks) do
-				if tr.path:sub(1, #first + 1) == first .. "/" then
+				local sep = tr.path:sub(#dir + 1, #dir + 1)
+				if tr.path:sub(1, #dir) == dir and (sep == "/" or sep == "\\") then
 					t = tr
 					break
 				end

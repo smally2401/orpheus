@@ -1,8 +1,45 @@
 CompileFlags:
     Add:
-        - -Wall
-        - -Wextra
-        - -Wpedantic
-        - -Wshadow
-        - -Wconversion
-        - -Wsign-conversion
+        [
+            -Wall,
+            -Wextra,
+            -Wpedantic,
+            -Wshadow,
+            -Wconversion,
+            -Wnon-virtual-dtor,
+            -Wold-style-cast,
+            -Wcast-align,
+            -Wunused,
+            -Woverloaded-virtual,
+            -Wnull-dereference,
+            -Wdouble-promotion,
+            -Wformat=2,
+        ]
+
+Diagnostics:
+    ClangTidy:
+        Add:
+            [
+                bugprone-*,
+                clang-analyzer-*,
+                cppcoreguidelines-*,
+                modernize-*,
+                performance-*,
+                portability-*,
+                readability-*,
+            ]
+        Remove:
+            [
+                cppcoreguidelines-init-variables,
+                readability-identifier-length,
+                cppcoreguidelines-avoid-magic-numbers,
+                readability-avoid-nested-conditional-operator,
+                readability-magic-numbers,
+                bugprone-easily-swappable-parameters,
+                cppcoreguidelines-avoid-non-const-global-variables,
+                readability-function-cognitive-complexity,
+                readability-uppercase-literal-suffix,
+                bugprone-assignment-in-if-condition,
+            ]
+    UnusedIncludes: Strict
+    MissingIncludes: Strict

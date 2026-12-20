@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -90,10 +91,10 @@ SDL_FColor api_check_color(lua_State* L, int idx)
         }
         else if (n == 6 || n == 8)
         {
-            c.r = (float)(v[0] * 16 + v[1]) / 255.0f;
-            c.g = (float)(v[2] * 16 + v[3]) / 255.0f;
-            c.b = (float)(v[4] * 16 + v[5]) / 255.0f;
-            c.a = n == 8 ? (float)(v[6] * 16 + v[7]) / 255.0f : 1;
+            c.r = (float)((v[0] * 16) + v[1]) / 255.0f;
+            c.g = (float)((v[2] * 16) + v[3]) / 255.0f;
+            c.b = (float)((v[4] * 16) + v[5]) / 255.0f;
+            c.a = n == 8 ? (float)((v[6] * 16) + v[7]) / 255.0f : 1;
         }
         else
         {
@@ -205,7 +206,7 @@ static float line_height(Font* f)
 
 static int l_line_height(lua_State* L)
 {
-    lua_pushnumber(L, line_height(opt_font(L, 1)));
+    lua_pushnumber(L, (double)line_height(opt_font(L, 1)));
     return 1;
 }
 
@@ -228,8 +229,8 @@ static int l_measure(lua_State* L)
         h = SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE;
     }
 
-    lua_pushnumber(L, w);
-    lua_pushnumber(L, h);
+    lua_pushnumber(L, (double)w);
+    lua_pushnumber(L, (double)h);
     return 2;
 }
 
@@ -291,21 +292,21 @@ static int l_text(lua_State* L)
         w = (float)(strlen(s) * SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE);
     }
 
-    lua_pushnumber(L, w);
+    lua_pushnumber(L, (double)w);
     return 1;
 }
 
 static int l_font_index_height(lua_State* L)
 {
     LFont* lf = luaL_checkudata(L, 1, FONT_MT);
-    lua_pushnumber(L, font_line_height(lf->f));
+    lua_pushnumber(L, (double)font_line_height(lf->f));
     return 1;
 }
 
 static int l_font_index_size(lua_State* L)
 {
     LFont* lf = luaL_checkudata(L, 1, FONT_MT);
-    lua_pushnumber(L, font_size(lf->f));
+    lua_pushnumber(L, (double)font_size(lf->f));
     return 1;
 }
 
@@ -360,10 +361,10 @@ static int l_outline(lua_State* L)
     }
 
     SDL_FRect r[4] = {
-        { x,         y,         w, t         },
-        { x,         y + h - t, w, t         },
-        { x,         y + t,     t, h - 2 * t },
-        { x + w - t, y + t,     t, h - 2 * t },
+        { x,         y,         w, t           },
+        { x,         y + h - t, w, t           },
+        { x,         y + t,     t, h - (2 * t) },
+        { x + w - t, y + t,     t, h - (2 * t) },
     };
 
     SDL_RenderFillRects(app.renderer, r, 4);
@@ -393,8 +394,8 @@ static int l_poly(lua_State* L)
     SDL_Vertex* v = lua_newuserdatauv(L, sizeof *v * (size_t)n, 0);
     for (int i = 0; i < n; i++)
     {
-        lua_rawgeti(L, 1, i * 2 + 1);
-        lua_rawgeti(L, 1, i * 2 + 2);
+        lua_rawgeti(L, 1, (i * 2) + 1);
+        lua_rawgeti(L, 1, (i * 2) + 2);
         v[i].position.x = (float)lua_tonumber(L, -2);
         v[i].position.y = (float)lua_tonumber(L, -1);
         v[i].color = c;
@@ -407,9 +408,10 @@ static int l_poly(lua_State* L)
     int* idx = lua_newuserdatauv(L, sizeof *idx * (size_t)ni, 0);
     for (int i = 0; i < n - 2; i++)
     {
-        idx[i * 3] = 0;
-        idx[i * 3 + 1] = i + 1;
-        idx[i * 3 + 2] = i + 2;
+        ptrdiff_t offset = (ptrdiff_t)i * 3;
+        idx[offset] = 0;
+        idx[offset + 1] = i + 1;
+        idx[offset + 2] = i + 2;
     }
 
     SDL_RenderGeometry(app.renderer, NULL, v, n, idx, ni);
@@ -586,18 +588,18 @@ void api_gfx_open(lua_State* L)
     luaL_newmetatable(L, FONT_MT);
     lua_pushcfunction(L, l_font_gc);
     lua_setfield(L, -2, "__gc");
-    luaL_newlib(L, font_m);
+    luaL_newlib(L, font_m); // NOLINT(readability-math-missing-parentheses)
     lua_setfield(L, -2, "__index");
     lua_pop(L, 1);
 
     luaL_newmetatable(L, IMAGE_MT);
     lua_pushcfunction(L, l_image_gc);
     lua_setfield(L, -2, "__gc");
-    luaL_newlib(L, image_m);
+    luaL_newlib(L, image_m); // NOLINT(readability-math-missing-parentheses)
     lua_setfield(L, -2, "__index");
     lua_pop(L, 1);
 
-    luaL_newlib(L, fns);
+    luaL_newlib(L, fns); // NOLINT(readability-math-missing-parentheses)
     lua_pushcfunction(L, l_font);
     lua_pushstring(L, "sans-serif");
     lua_pushnumber(L, 14);

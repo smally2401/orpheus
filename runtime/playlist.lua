@@ -16,7 +16,7 @@ local function dir()
 end
 
 local function file_for(name)
-	return dir() .. "/" .. name:gsub("[/%z]", "_") .. ".m3u"
+	return dir() .. "/" .. name:gsub('[\\/:*?"<>|%z]', "_") .. ".m3u"
 end
 
 function P.new(name, opts)
@@ -272,7 +272,7 @@ function P.read_m3u(path, name)
 	local pl = P.new(name or util.basename(path):gsub("%.m3u8?$", ""))
 	for line in data:gmatch("[^\r\n]+") do
 		line = util.trim(line)
-		if line ~= "" and line:sub(1, 1) ~= "#" then
+		if not (line:match("^[/\\]") or line:match("^%a:[/\\]")) then
 			if line:sub(1, 1) ~= "/" then
 				line = base .. "/" .. line
 			end

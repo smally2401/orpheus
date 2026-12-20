@@ -1,0 +1,11 @@
+[
+	{
+		"label": "Make Run",
+		"command": "make",
+		"args": ["run", "-j", "18"],
+		"cwd": "$ZED_WORKTREE_ROOT",
+		"use_new_terminal": false,
+		"allow_concurrent_runs": false,
+		"reveal": "always",
+	},
+]

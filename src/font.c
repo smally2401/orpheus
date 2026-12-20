@@ -243,7 +243,7 @@ void font_free(Font* f)
         SDL_DestroyTexture(f->pages[i]);
     }
 
-    free(f->pages);
+    free((void*)f->pages);
     g_hash_table_destroy(f->glyphs);
     free(f);
 }
@@ -294,11 +294,12 @@ static SDL_Texture* new_page(Font* f)
 
     SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND);
     SDL_SetTextureScaleMode(t, SDL_SCALEMODE_NEAREST);
-    void* zero = xcalloc(PAGE_SIZE * PAGE_SIZE, 4);
+    void* zero = xcalloc((size_t)PAGE_SIZE * PAGE_SIZE, 4);
     SDL_UpdateTexture(t, NULL, zero, PAGE_SIZE * 4);
     free(zero);
 
-    f->pages = xrealloc(f->pages, sizeof *f->pages * (size_t)(f->npages + 1));
+    f->pages = (SDL_Texture**)xrealloc(
+        (void*)f->pages, sizeof *f->pages * (size_t)(f->npages + 1));
     f->pages[f->npages] = t;
     f->npages++;
 
@@ -370,6 +371,7 @@ static int find_face(Font* f, int cp, int* gi)
 
 static const Glyph* glyph(Font* f, int cp)
 {
+    // NOLINTNEXTLINE(performance-no-int-to-ptr)
     Glyph* g = g_hash_table_lookup(f->glyphs, GINT_TO_POINTER(cp));
     if (g)
     {
@@ -378,6 +380,7 @@ static const Glyph* glyph(Font* f, int cp)
 
     g = xcalloc(1, sizeof *g);
     g->page = -1;
+    // NOLINTNEXTLINE(performance-no-int-to-ptr)
     g_hash_table_insert(f->glyphs, GINT_TO_POINTER(cp), g);
 
     int gi;
@@ -410,10 +413,10 @@ static const Glyph* glyph(Font* f, int cp)
     unsigned char* rgba = xmalloc((size_t)w * (size_t)h * 4);
     for (int i = 0; i < w * h; i++)
     {
-        rgba[i * 4 + 0] = 255;
-        rgba[i * 4 + 1] = 255;
-        rgba[i * 4 + 2] = 255;
-        rgba[i * 4 + 3] = mono[i];
+        rgba[(i * 4) + 0] = 255;
+        rgba[(i * 4) + 1] = 255;
+        rgba[(i * 4) + 2] = 255;
+        rgba[(i * 4) + 3] = mono[i];
     }
 
     SDL_Rect dst = { px, py, w, h };
@@ -436,7 +439,7 @@ static float kern(Font* f, const Glyph* a, const Glyph* b)
         return 0;
     }
 
-    uint64_t key = ((uint64_t)(uint32_t)a->gi << 32 | (uint32_t)b->gi) * 16 +
+    uint64_t key = (((uint64_t)(uint32_t)a->gi << 32 | (uint32_t)b->gi) * 16) +
                    (uint64_t)b->face + 1;
     size_t slot =
         (size_t)((key * 0x9E3779B97F4A7C15ull) >> 52) & (KERN_CACHE - 1);
@@ -505,7 +508,7 @@ static float layout(Font* f, const char* s, size_t len, float x, float y,
             SDL_Texture* t = f->pages[g->page];
             SDL_FRect dst = {
                 roundf(x + pen + g->xoff),
-                roundf(y + (lines - 1) * f->line_h + g->yoff),
+                roundf(y + ((lines - 1) * f->line_h) + g->yoff),
                 g->src.w,
                 g->src.h,
             };

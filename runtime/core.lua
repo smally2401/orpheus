@@ -150,15 +150,15 @@ function util.split(s, sep)
 end
 
 function util.basename(p)
-	return p:match("([^/]+)/*$") or p
+	return p:match("([^/\\]+)[/\\]*$") or p
 end
 
 function util.dirname(p)
-	return p:match("^(.*)/[^/]*$") or "."
+	return p:match("^(.*)[/\\][^/\\]*$") or "."
 end
 
 function util.extension(p)
-	return (p:match("%.([^./]+)$") or ""):lower()
+	return (p:match("%.([^./\\]+)$") or ""):lower()
 end
 
 function util.exists(p)

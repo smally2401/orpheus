@@ -74,7 +74,7 @@ static int l_volume(lua_State* L)
         audio_set_volume((float)luaL_checknumber(L, 1));
     }
 
-    lua_pushnumber(L, audio_volume());
+    lua_pushnumber(L, (double)audio_volume());
     return 1;
 }
 
@@ -136,7 +136,7 @@ void api_audio_open(lua_State* L)
         { NULL,       NULL       },
     };
 
-    luaL_newlib(L, fns);
+    luaL_newlib(L, fns); // NOLINT(readability-math-missing-parentheses)
     lua_setfield(L, -2, "audio");
     lua_pushcfunction(L, l_tags);
     lua_setfield(L, -2, "tags");

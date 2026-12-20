@@ -193,7 +193,7 @@ static void push_bytes(lua_State* L, GBytes* b)
 
 static void wait_done(GObject* src, GAsyncResult* res, gpointer ud)
 {
-    GSubprocess* p = G_SUBPROCESS(src);
+    GSubprocess* p = G_SUBPROCESS(src); // NOLINT(bugprone-casting-through-void)
     Job* job = ud;
     int status = -1;
     if (g_subprocess_wait_finish(p, res, NULL) && g_subprocess_get_if_exited(p))
@@ -239,6 +239,7 @@ static void comm_done(GObject* src, GAsyncResult* res, gpointer ud)
 {
     Job* job = ud;
     GError* e = NULL;
+    // NOLINTNEXTLINE(bugprone-casting-through-void)
     if (!g_subprocess_communicate_finish(G_SUBPROCESS(src), res, &job->out,
                                          &job->err, &e))
     {
@@ -246,6 +247,7 @@ static void comm_done(GObject* src, GAsyncResult* res, gpointer ud)
         g_error_free(e);
     }
 
+    // NOLINTNEXTLINE(bugprone-casting-through-void)
     g_subprocess_wait_async(G_SUBPROCESS(src), NULL, wait_done, job);
 }
 
@@ -391,7 +393,7 @@ void api_sys_open(lua_State* L)
         { NULL,        NULL        },
     };
 
-    luaL_newlib(L, fs);
+    luaL_newlib(L, fs); // NOLINT(readability-math-missing-parentheses)
     lua_setfield(L, -2, "fs");
     luaL_setfuncs(L, fns, 0);
 }

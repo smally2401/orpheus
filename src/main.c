@@ -28,7 +28,7 @@ App app = {
     .idle_fps = 10,
 };
 
-#define ACTIVE_NS (750 * SDL_NS_PER_MS)
+#define ACTIVE_NS (750ULL * SDL_NS_PER_MS)
 
 static void usage(void)
 {
@@ -216,7 +216,7 @@ static void run(void)
 
 int main(int argc, char** argv)
 {
-    char** files = xcalloc((size_t)argc, sizeof *files);
+    char** files = (char**)xcalloc((size_t)argc, sizeof *files);
     int nfiles = 0;
     for (int i = 1; i < argc; i++)
     {
@@ -281,7 +281,7 @@ int main(int argc, char** argv)
     audio_init();
     app.running = true;
     script_init(nfiles, files);
-    free(files);
+    free((void*)files);
 
     run();
 

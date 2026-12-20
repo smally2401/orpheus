@@ -102,7 +102,7 @@ bool audio_load(const char* path, const char** err)
     float len = 0;
     if (ma_sound_get_length_in_seconds(&A.sound, &len) == MA_SUCCESS)
     {
-        A.duration = len;
+        A.duration = (double)len;
     }
 
     return true;
@@ -175,7 +175,7 @@ double audio_position(void)
         return 0;
     }
 
-    return c;
+    return (double)c;
 }
 
 double audio_duration(void)

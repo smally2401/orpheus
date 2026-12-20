@@ -91,8 +91,8 @@ static int l_mouse(lua_State* L)
     float x;
     float y;
     SDL_MouseButtonFlags b = SDL_GetMouseState(&x, &y);
-    lua_pushnumber(L, x);
-    lua_pushnumber(L, y);
+    lua_pushnumber(L, (double)x);
+    lua_pushnumber(L, (double)y);
     lua_pushboolean(L, (b & SDL_BUTTON_LMASK) != 0);
     return 3;
 }
@@ -164,6 +164,6 @@ void api_window_open(lua_State* L)
         { NULL,           NULL           },
     };
 
-    luaL_newlib(L, fns);
+    luaL_newlib(L, fns); // NOLINT(readability-math-missing-parentheses)
     lua_setfield(L, -2, "window");
 }

@@ -5,6 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((format(printf, 1, 2)))
+#endif
 void die(const char* fmt, ...)
 {
     va_list ap;
@@ -16,6 +19,9 @@ void die(const char* fmt, ...)
     exit(1);
 }
 
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((format(printf, 1, 2)))
+#endif
 void log_msg(const char* fmt, ...)
 {
     va_list ap;

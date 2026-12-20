@@ -12,7 +12,7 @@
 
 #include "util.h"
 
-#define MAX_TAG_BYTES (64u * 1024u * 1024u)
+#define MAX_TAG_BYTES ((size_t)64u * 1024u * 1024u)
 
 typedef struct
 {
@@ -592,8 +592,8 @@ static double mp3_duration(FILE* f, long start, long fsize)
         int br = br_tab[mpeg1 ? 0 : 1][li][bri] * 1000;
         int sr = sr_tab[sri] >> (v == 3 ? 0 : v == 2 ? 1 : 2);
         int spf = li == 0 ? 384 : (li == 2 && !mpeg1) ? 576 : 1152;
-        size_t flen = li == 0 ? (size_t)(12 * br / sr + pad) * 4
-                              : (size_t)(spf / 8 * br / sr + pad);
+        size_t flen = li == 0 ? (size_t)((12 * br / sr) + pad) * 4
+                              : (size_t)((spf / 8 * br / sr) + pad);
 
         if (i + flen + 2 <= n &&
             (b[i + flen] != 0xFF || (b[i + flen + 1] & 0xE0) != 0xE0))
