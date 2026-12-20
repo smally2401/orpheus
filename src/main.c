@@ -21,7 +21,6 @@
 App app = {
     .fps = 60,
     .idle_fps = 10,
-    .runtime_dir = "runtime",
 };
 
 #define ACTIVE_NS (750 * SDL_NS_PER_MS)

@@ -9,7 +9,8 @@ WARN = -Wall -Wextra -Wpedantic -Wshadow -Wno-overlength-strings
 
 BUILD = build
 SRC = $(wildcard src/*.c)
-OBJ = $(patsubst src/%.c,$(BUILD)/%.o,$(SRC))
+OBJ = $(patsubst src/%.c,$(BUILD)/%.o,$(SRC)) $(BUILD)/runtime_embed.o
+RUNTIME = $(sort $(wildcard runtime/*.lua))
 
 ifeq ($(OS),Windows_NT)
 	EXE    = .exe
@@ -32,6 +33,15 @@ $(BUILD)/vendor_impl.o: src/vendor_impl.c | $(BUILD)
 
 $(BUILD)/%.o: src/%.c $(wildcard src/*.h) | $(BUILD)
 	$(CC) $(CPPFLAGS_ALL) $(CFLAGS) $(WARN) -c -o $@ $<
+
+$(BUILD)/embed: tools/embed.c | $(BUILD)
+	$(CC) -std=c99 -O1 -o $@ $<
+
+$(BUILD)/runtime_embed.c: $(BUILD)/embed $(RUNTIME)
+	$(BUILD)/embed $@ $(RUNTIME)
+
+$(BUILD)/runtime_embed.o: $(BUILD)/runtime_embed.c
+	$(CC) -std=c99 -c -o $@ $<
 
 DEVENV = 	XDG_CONFIG_HOME=$(CURDIR)/dev/config XDG_DATA_HOME=$(CURDIR)/dev/data \
 			XDG_CACHE_HOME=$(CURDIR)/dev/cache

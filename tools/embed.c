@@ -32,7 +32,7 @@ int main(int argc, char** argv)
         size_t n = 0;
         while ((c = fgetc(in)) != EOF)
         {
-            fprintf(out, "%s%d", n % 24 ? "" : "\n", c);
+            fprintf(out, "%s%d,", n % 24 ? "" : "\n", c);
             n++;
         }
 
