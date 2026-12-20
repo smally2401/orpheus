@@ -1,8 +1,8 @@
 CompileFlags:
-  Add:
-    - -Wall
-    - -Wextra
-    - -Wpedantic
-    - -Wshadow
-    - -Wconversion
-    - -Wsign-conversion
+    Add:
+        - -Wall
+        - -Wextra
+        - -Wpedantic
+        - -Wshadow
+        - -Wconversion
+        - -Wsign-conversion

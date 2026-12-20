@@ -1,18 +1,28 @@
 #include "api.h"
 
 #include "app.h"
+#include "glib-object.h"
 #include "glib.h"
 #include "lauxlib.h"
 #include "lua.h"
+#include "script.h"
 
 #include <gio/gio.h>
 #include <glib/gstdio.h>
 
 #include <string.h>
 
+typedef struct
+{
+    int cb;
+    GBytes* out;
+    GBytes* err;
+    char* errmsg;
+} Job;
+
 static gint cmp_str(gconstpointer a, gconstpointer b)
 {
-    return strcmp(*(char* const *)a, *(char* const *)b);
+    return strcmp(*(char* const*)a, *(char* const*)b);
 }
 
 static GPtrArray* sorted_entries(const char* dir)
@@ -171,14 +181,157 @@ static int l_mkdir(lua_State* L)
     return 1;
 }
 
+static void push_bytes(lua_State* L, GBytes* b)
+{
+    gsize n = 0;
+    const char* d = b ? g_bytes_get_data(b, &n) : NULL;
+    lua_pushlstring(L, d ? d : "", n);
+}
+
+static void wait_done(GObject* src, GAsyncResult* res, gpointer ud)
+{
+    GSubprocess* p = G_SUBPROCESS(src);
+    Job* job = ud;
+    int status = -1;
+    if (g_subprocess_wait_finish(p, res, NULL) && g_subprocess_get_if_exited(p))
+    {
+        status = g_subprocess_get_exit_status(p);
+    }
+
+    lua_State* L = app.L;
+    if (L && job->cb != LUA_NOREF)
+    {
+        lua_rawgeti(L, LUA_REGISTRYINDEX, job->cb);
+        push_bytes(L, job->out);
+        if (job->errmsg)
+        {
+            lua_pushstring(L, job->errmsg);
+        }
+        else
+        {
+            push_bytes(L, job->err);
+        }
+
+        lua_pushinteger(L, status);
+        script_pcall(L, 3, 0);
+        luaL_unref(L, LUA_REGISTRYINDEX, job->cb);
+    }
+
+    if (job->out)
+    {
+        g_bytes_unref(job->out);
+    }
+
+    if (job->err)
+    {
+        g_bytes_unref(job->err);
+    }
+
+    g_free(job->errmsg);
+    g_free(job);
+    g_object_unref(p);
+}
+
+static void comm_done(GObject* src, GAsyncResult* res, gpointer ud)
+{
+    Job* job = ud;
+    GError* e = NULL;
+    if (!g_subprocess_communicate_finish(G_SUBPROCESS(src), res, &job->out,
+                                         &job->err, &e))
+    {
+        job->errmsg = g_strdup(e->message);
+        g_error_free(e);
+    }
+
+    g_subprocess_wait_async(G_SUBPROCESS(src), NULL, wait_done, job);
+}
+
+static int l_spawn(lua_State* L)
+{
+    luaL_checktype(L, 1, LUA_TTABLE);
+    int opts = lua_istable(L, 2) ? 2 : 0;
+    int cbi = opts ? 3 : 2;
+    if (!lua_isnoneornil(L, cbi))
+    {
+        luaL_checktype(L, cbi, LUA_TFUNCTION);
+    }
+
+    lua_Integer n = (lua_Integer)lua_rawlen(L, 1);
+    if (n < 1)
+    {
+        return luaL_error(L, "spawn: empty argv");
+    }
+
+    const char* in = NULL;
+    size_t inlen = 0;
+    const char* cwd = NULL;
+    if (opts)
+    {
+        lua_getfield(L, opts, "stdin");
+        in = lua_tolstring(L, -1, &inlen);
+        lua_getfield(L, opts, "cwd");
+        cwd = lua_tostring(L, -1);
+        lua_pop(L, 2);
+    }
+
+    char** argv = g_new0(char*, (gsize)n + 1);
+    for (lua_Integer i = 0; i < n; i++)
+    {
+        lua_rawgeti(L, 1, i + 1);
+        argv[i] = g_strdup(luaL_checkstring(L, -1));
+        lua_pop(L, 1);
+    }
+
+    GSubprocessFlags fl =
+        G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_PIPE;
+    if (in)
+    {
+        fl |= G_SUBPROCESS_FLAGS_STDIN_PIPE;
+    }
+
+    GSubprocessLauncher* la = g_subprocess_launcher_new(fl);
+    if (cwd)
+    {
+        g_subprocess_launcher_set_cwd(la, cwd);
+    }
+
+    GError* e = NULL;
+    GSubprocess* p =
+        g_subprocess_launcher_spawnv(la, (const char* const*)argv, &e);
+
+    g_object_unref(la);
+    g_strfreev(argv);
+    if (!p)
+    {
+        lua_pushnil(L);
+        lua_pushstring(L, e->message);
+        g_error_free(e);
+        return 2;
+    }
+
+    Job* job = g_new0(Job, 1);
+    job->cb = LUA_NOREF;
+    if (!lua_isnoneornil(L, cbi))
+    {
+        lua_pushvalue(L, cbi);
+        job->cb = luaL_ref(L, LUA_REGISTRYINDEX);
+    }
+
+    GBytes* inb = in ? g_bytes_new(in, inlen) : NULL;
+    g_subprocess_communicate_async(p, inb, NULL, comm_done, job);
+    if (inb)
+    {
+        g_bytes_unref(inb);
+    }
+
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
 static int l_checksum(lua_State* L)
 {
     static const char* names[] = {
-        "md5",
-        "sha1",
-        "sha256",
-        "sha512",
-        NULL,
+        "md5", "sha1", "sha256", "sha512", NULL,
     };
 
     static const GChecksumType types[] = {
@@ -219,19 +372,20 @@ static int l_quit(lua_State* L)
 void api_sys_open(lua_State* L)
 {
     static const luaL_Reg fs[] = {
-        { "scan", l_scan },
-        { "list", l_list },
-        { "stat", l_stat },
+        { "scan",  l_scan  },
+        { "list",  l_list  },
+        { "stat",  l_stat  },
         { "mkdir", l_mkdir },
-        { NULL, NULL },
+        { NULL,    NULL    },
     };
 
     static const luaL_Reg fns[] = {
-        { "checksum", l_checksum },
-        { "time", l_time },
+        { "spawn",     l_spawn     },
+        { "checksum",  l_checksum  },
+        { "time",      l_time      },
         { "unix_time", l_unix_time },
-        { "quit", l_quit },
-        { NULL, NULL },
+        { "quit",      l_quit      },
+        { NULL,        NULL        },
     };
 
     luaL_newlib(L, fs);
