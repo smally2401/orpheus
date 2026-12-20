@@ -1,7 +1,7 @@
 #include "script.h"
 
-#include "app.h"
 #include "api.h"
+#include "app.h"
 #include "util.h"
 
 #include <glib.h>
@@ -13,6 +13,16 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+
+typedef struct
+{
+    const char* name;
+    const unsigned char* data;
+    size_t len;
+} EmbeddedFile;
+
+extern const EmbeddedFile embedded_files[];
+extern const size_t embedded_count;
 
 static void* l_alloc(void* ud, void* ptr, size_t osize, size_t nsize)
 {
@@ -38,7 +48,8 @@ static int traceback(lua_State* L)
     const char* msg = lua_tostring(L, 1);
     if (!msg)
     {
-        msg = lua_pushfstring(L, "(error object is a %s value)", luaL_typename(L, 1));
+        msg = lua_pushfstring(L, "(error object is a %s value)",
+                              luaL_typename(L, 1));
     }
 
     luaL_traceback(L, L, msg, 1);
@@ -91,11 +102,31 @@ static int embedded_searcher(lua_State* L)
         g_free(file);
     }
 
+    for (size_t i = 0; i < embedded_count; i++)
+    {
+        if (strcmp(embedded_files[i].name, sub) != 0)
+        {
+            continue;
+        }
+
+        char chunk[128];
+        snprintf(chunk, sizeof chunk, "=[runtime] %s.lua", sub);
+        if (luaL_loadbuffer(L, (const char*)embedded_files[i].data,
+                            embedded_files[i].len, chunk) != LUA_OK)
+        {
+            return lua_error(L);
+        }
+
+        lua_pushstring(L, chunk);
+        return 2;
+    }
+
     lua_pushfstring(L, "no embedded module '%s'", name);
     return 1;
 }
 
-static void set_path_field(lua_State* L, const char* key, const char* a, const char* b)
+static void set_path_field(lua_State* L, const char* key, const char* a,
+                           const char* b)
 {
     char* p = g_build_filename(a, b, NULL);
     lua_pushstring(L, p);
@@ -129,7 +160,8 @@ static void setup_package_path(lua_State* L)
     lua_getglobal(L, "package");
     char* cfg = g_build_filename(g_get_user_config_dir(), "orpheus", NULL);
     lua_getfield(L, -1, "path");
-    lua_pushfstring(L, "%s/?.lua;%s/?/init.lua;%s", cfg, cfg, lua_tostring(L, -1));
+    lua_pushfstring(L, "%s/?.lua;%s/?/init.lua;%s", cfg, cfg,
+                    lua_tostring(L, -1));
     lua_setfield(L, -3, "path");
     lua_pop(L, 1);
     g_free(cfg);
@@ -211,7 +243,7 @@ void script_event(const char* name, const char* fmt, ...)
     {
         switch (*f)
         {
-        case 'i': 
+        case 'i':
             lua_pushinteger(L, va_arg(ap, int));
             break;
         case 'n':
