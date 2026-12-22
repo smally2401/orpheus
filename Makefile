@@ -43,8 +43,14 @@ $(BUILD)/runtime_embed.c: $(BUILD)/embed $(RUNTIME)
 $(BUILD)/runtime_embed.o: $(BUILD)/runtime_embed.c
 	$(CC) -std=c99 -c -o $@ $<
 
-DEVENV = 	XDG_CONFIG_HOME=$(CURDIR)/dev/config XDG_DATA_HOME=$(CURDIR)/dev/data \
-			XDG_CACHE_HOME=$(CURDIR)/dev/cache
+TESTDIR = $(CURDIR)/$(BUILD)/test
+TESTEMV = SDL_VIDEO_DRIVER=offscreen XDG_CONFIG_HOME=$(TESTDIR)/config \
+          XDG_DATA_HOME=$(TESTDIR)/data XDG_CACHE_HOME=$(TESTDIR)/cache
+
+check: orpheus
+	luac5.4 -p $(RUNTIME) tests/*.lua
+	rm -rf $(BUILD)/test
+	$(TESTENV) ./orpheus --config tests/run.lua
 
 run: orpheus
 	$(DEVENV) ./orpheus $(ARGS)
@@ -52,4 +58,4 @@ run: orpheus
 clean:
 	rm -rf $(BUILD) orpheus$(EXE)
 
-.PHONY: all run clean
+.PHONY: all run check clean

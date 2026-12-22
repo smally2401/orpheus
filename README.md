@@ -31,6 +31,7 @@ sudo pacman -S base-devel sdl3 sdl3_image glib2 lua54 fontconfig
 ```
 
 **Fedora**:
+
 ```sh
 sudo dnf install gcc make pkgconf-pkg-config SDL3-devel SDL_image-devel \
                  glib2-devel lua-devel fontconfig-devel
@@ -48,14 +49,12 @@ This produces the `orpheus` executable in the project folder.
 
 ### 3. Run
 
-**Run orpheus from inside the project folder.** In this version the Lua
-part of the program is loaded from the `runtime/` folder next to it.
-
 ```sh
 ./orpheus                    # opens your library (~/Music)
 ./orpheus song.mp3           # plays a file
 ./orpheus ~/Music/SomeAlbum  # plays a folder
 ```
+
 ---
 
 ## Building on Windows
@@ -68,7 +67,6 @@ prebuild Windows versions of all the libraries orpheus needs.
 1. Install MSYS2 from https://www.msys2.org
 2. Open the **MSYS2 UCRT64** terminal from the start menu
 3. Install the build tools and libraries:
-
 
 ```sh
 pacman -S --needed git make \
@@ -89,8 +87,6 @@ make
 ./orpheus.exe
 ```
 
-As on Linux, start it from inside the project folder so it finds `runtime/`.
-
 ### 3. Make a folder
 
 `orpheus.exe` only runs inside the MSYS2 terminal until you copy the DLLs
@@ -99,7 +95,6 @@ it needs next to it. To build a self-contained folder:
 ```sh
 mkdir -p dist/licenses
 cp orpheus.exe LICENSE dist/
-cp -r runtime dist/
 ldd orpheus.exe | awk '/ucrt64/ {print $3}' | xargs -I{} cp {} dist/
 cp /ucrt64/bin/gspawn-win64-helper*.exe dist/
 for d in $(ldd orpheus.exe | awk '/ucrt64/ {print $3}'); do
@@ -122,15 +117,15 @@ the scan is almost instant because tags are cached.
 
 ### Keyboard shortcuts
 
-| key | action |
-|-----|--------|
-| `space` | play / pause |
-| `←` / `→` | seek 5 seconds back / forward |
-| `ctrl+←` / `ctrl+→` | previous / next track |
-| `-` / `=` | volume down / up |
+| key                                | action                                     |
+| ---------------------------------- | ------------------------------------------ |
+| `space`                            | play / pause                               |
+| `←` / `→`                          | seek 5 seconds back / forward              |
+| `ctrl+←` / `ctrl+→`                | previous / next track                      |
+| `-` / `=`                          | volume down / up                           |
 | `↑` `↓` `PgUp` `PgDn` `Home` `End` | move in the track list (after clicking it) |
-| `ctrl+a` | select all tracks in the list |
-| `ctrl+q` | quit |
+| `ctrl+a`                           | select all tracks in the list              |
+| `ctrl+q`                           | quit                                       |
 
 ### Using a different music folder
 
@@ -156,12 +151,12 @@ running with the default setup.
 
 ### Where orpheus keeps its files
 
-| what | where |
-|------|-------|
-| config | `~/.config/orpheus/init.lua` |
-| playlists | `~/.local/share/orpheus/playlists/*.m3u` |
-| last session | `~/.local/share/orpheus/session.lua` |
-| tag cache | `~/.cache/orpheus/library.lua` (safe to delete) |
+| what         | where                                           |
+| ------------ | ----------------------------------------------- |
+| config       | `~/.config/orpheus/init.lua`                    |
+| playlists    | `~/.local/share/orpheus/playlists/*.m3u`        |
+| last session | `~/.local/share/orpheus/session.lua`            |
+| tag cache    | `~/.cache/orpheus/library.lua` (safe to delete) |
 
 On Windows the config, playlists and session live in
 `%LOCALAPPDATA%\orpheus\` instead.
