@@ -18,7 +18,9 @@ local config = O.config_file or (O.paths.config .. "/init.lua")
 O.config_file = config
 if O.util.exists(config) then
 	local ok, err = xpcall(dofile, debug.traceback, config)
-	if not ok then O.error("config: " .. tostring(err)) end
+	if not ok then
+		O.error("config: " .. tostring(err))
+	end
 end
 
 if #O.args > 0 then
@@ -38,11 +40,17 @@ if #O.args > 0 then
 				end
 			end
 		end
-		if t then O.player.play(O.library.all, O.library.all:index_of(t)) end
+		if t then
+			O.player.play(O.library.all, O.library.all:index_of(t))
+		end
 	end)
 else
-	if O.config.restore_session then O.player.restore_session() end
-	if O.config.autoscan then O.library.rescan() end
+	if O.config.restore_session then
+		O.player.restore_session()
+	end
+	if O.config.autoscan then
+		O.library.rescan()
+	end
 end
 
 O.emit("ready")
