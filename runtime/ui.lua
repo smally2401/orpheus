@@ -734,7 +734,7 @@ ui.Image = Widget:extend {
 		local img = self:get("image")
 		if not img then
 			if self.placeholder then
-				self.placeholder(x, y, w, h)
+				self:placeholder(x, y, w, h)
 			end
 			return
 		end
