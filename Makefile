@@ -48,7 +48,7 @@ TESTEMV = SDL_VIDEO_DRIVER=offscreen XDG_CONFIG_HOME=$(TESTDIR)/config \
           XDG_DATA_HOME=$(TESTDIR)/data XDG_CACHE_HOME=$(TESTDIR)/cache
 
 check: orpheus
-	luac5.4 -p $(RUNTIME) tests/*.lua
+	luac5.4 -p $(RUNTIME) examples/*.lua tests/*.lua
 	rm -rf $(BUILD)/test
 	$(TESTENV) ./orpheus --config tests/run.lua
 
