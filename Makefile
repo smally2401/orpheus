@@ -55,7 +55,17 @@ check: orpheus
 run: orpheus
 	$(DEVENV) ./orpheus $(ARGS)
 
+install: orpheus
+	install -Dm755 orpheus $(DESTDIR)$(PREFIX)/bin/orpheus
+	install -d $(DESTDIR)$(PREFIX)/share/doc/orpheus/examples
+	install -m644 README.md ARCHITECTURE.md $(DESTDIR)$(PREFIX)/share/doc/orpheus/
+	install -m644 examples/*.lua $(DESTDIR)$(PREFIX)/share/doc/orpheus/examples/
+
+uninstall:
+	rm -f $(DESTDIR)$(PREFIX)/bin/orpheus
+	rm -rf $(DESTDIR)$(PREFIX)/share/doc/orpheus
+
 clean:
 	rm -rf $(BUILD) orpheus$(EXE)
 
-.PHONY: all run check clean
+.PHONY: all run check install uninstall clean
