@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Popups
 - Child processes
 - Lua examples
-- Basic documentation
+- Basic API documentation
+- Install and uninstall scripts
 
 ### Changed
 

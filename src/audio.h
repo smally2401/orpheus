@@ -23,7 +23,7 @@ void audio_shutdown(void);
 
 /// @brief Unload the current track (if any) and open @p path for streaming
 /// @param path Path to the audio file (UTF-8).
-/// @param err  Optional out-parameter set to a static error description on
+/// @param err Optional out-parameter set to a static error description on
 /// failure.
 /// @return true on success, false on failure.
 bool audio_load(const char* path, const char** err);

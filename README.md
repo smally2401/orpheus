@@ -46,7 +46,6 @@ cd orpheus
 - [Talking to the Outside World](#talking-to-the-outside-world)
 - [Drawing API](#drawing-api)
 - [Replacing the Runtime](#replacing-the-runtime)
-- [Architecture](#architecture)
 
 ## The Config File
 
