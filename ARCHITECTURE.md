@@ -1,6 +1,4 @@
-# Architecture
-
-This file covers only what isn't obvious from reading the code.
+# Orpheus Architecture
 
 ## Boundary rule
 
@@ -24,7 +22,7 @@ that, a Lua error can only escape through `script_pcall`, which logs it.
 Inside Lua, `emit` isolates each listener with `xpcall`, so one broken
 handler doesn't break the others.
 
-## Main loop and pacing (`main.c`)
+## Main loop and pacing (main.c)
 
 - The loop sleeps in `SDL_WaitEventTimeout` until the next frame is due, so
   input wakes it up immediately.
@@ -51,7 +49,7 @@ modules. In order:
 2. `--runtime DIR/<name>.lua`
 3. the embedded copy
 
-## Fonts (`font.c`)
+## Fonts (font.c)
 
 - Faces (parsed font files) are cached globally and shared across sizes.
   A `Font` is a face at one pixel size plus a glyph cache.
@@ -67,7 +65,7 @@ modules. In order:
 - If fontconfig finds no font at all, text falls back to SDL's built-in
   8×8 debug font, so the UI still works.
 
-## Tag reader (`tags.c`)
+## Tag reader (tags.c)
 
 - Results come back through a key/value callback using Vorbis-comment
   naming, so the C side has no fixed schema. Normalisation (track `"3/12"`
@@ -81,7 +79,7 @@ modules. In order:
   any single read is capped at 64 MiB. It has been run under ASan/UBSan
   against a real library plus truncated and randomly corrupted copies.
 
-## UI model (`runtime/ui.lua`)
+## UI model (runtime/ui.lua)
 
 - The tree is retained but drawn immediately: each frame lays out and
   draws the whole tree. Layout results (`ax, ay, aw, ah`) and

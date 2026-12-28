@@ -16,7 +16,7 @@ A list of planned tasks, improvements and outstanding issues.
 - [x] Simpler installation method for Windows
 - [ ] macOS testing and support
 
-## Documentation
+## User Documentation
 
 - [ ] Explain each feature in more detail
 - [ ] Add Windows details
@@ -24,3 +24,15 @@ A list of planned tasks, improvements and outstanding issues.
 - [ ] Add last.fm example
 - [ ] Add MPRIS example
 - [ ] Add Spotify-ish UI example
+
+## Developer Documentation
+
+- [ ] Add Doxygen comments for .h files
+- [ ] Add Doxygen comments for .c files
+
+## Testing
+
+- [ ] Test install script on Windows
+- [ ] Test install script on Arch
+- [ ] Test install script on Fedora
+- [ ] Test configuration and playlists on Windows
