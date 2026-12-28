@@ -107,24 +107,15 @@ In the same UCRT64 terminal:
 ```sh
 git clone https://github.com/smally2401/orpheus.git
 cd orpheus
-make
-./orpheus.exe
+make install
 ```
 
-### 3. Make a Folder
-
-`orpheus.exe` only runs inside the MSYS2 terminal until you copy the DLLs
-it needs next to it. To build a self-contained folder:
+### 3. Add to Your Path:
 
 ```sh
-mkdir -p dist/licenses
-cp orpheus.exe LICENSE dist/
-ldd orpheus.exe | awk '/ucrt64/ {print $3}' | xargs -I{} cp {} dist/
-cp /ucrt64/bin/gspawn-win64-helper*.exe dist/
-for d in $(ldd orpheus.exe | awk '/ucrt64/ {print $3}'); do
-  pkg=$(pacman -Qoq "$d")
-  cp -r "/ucrt64/share/licenses/${pkg#mingw-w64-ucrt-x86_64-}" dist/licenses/ 2>/dev/null
-done
+$dir = "$env:LOCALAPPDATA\Programs\orpheus\bin"
+$old = [Environment]::GetEnvironmentVariable("Path", "User")
+[Environment]::SetEnvironmentVariable("Path", "$old;$dir", "User")
 ```
 
 ## The Config File
