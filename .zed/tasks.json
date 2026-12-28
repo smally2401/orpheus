@@ -18,8 +18,17 @@
 		"reveal": "always",
 	},
 	{
-		"label": "Generate Docs",
+		"label": "Generate Doxygen Docs",
 		"command": "doxygen Doxyfile && xdg-open html/index.html",
+		"args": [],
+		"cwd": "$ZED_WORKTREE_ROOT",
+		"use_new_terminal": false,
+		"allow_concurrent_runs": false,
+		"reveal": "always",
+	},
+	{
+		"label": "Generate mdBook Docs",
+		"command": "mdbook build docs && xdg-open docs/book/index.html",
 		"args": [],
 		"cwd": "$ZED_WORKTREE_ROOT",
 		"use_new_terminal": false,

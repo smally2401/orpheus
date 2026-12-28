@@ -26,7 +26,7 @@ def main() -> None:
     system: str = platform.system()
     if system == "Linux":
         run_make(True)
-    elif system == "Windows":
+    elif system == "Windows" or "MINGW64_NT" in system:
         run_make(False)
     else:
         install_error(f"Platform {system} not supported")

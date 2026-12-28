@@ -5,6 +5,8 @@ import platform
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
 from enum import Enum
 
 
@@ -26,19 +28,132 @@ def install_error(err: str) -> None:
 
 
 def run_make(sudo: bool) -> None:
-    if sudo:
-        cmd = ["sudo", "make", "install"]
-    else:
-        cmd = ["make", "install"]
+    env = os.environ.copy()
+    pkg_path = env.get("PKG_CONFIG_PATH", "")
+    env["PKG_CONFIG_PATH"] = (
+        f"/usr/local/lib/pkgconfig:{pkg_path}"
+        if pkg_path
+        else "/usr/local/lib/pkgconfig"
+    )
 
     try:
-        subprocess.run(cmd, check=True)
+        subprocess.run(["make"], env=env, check=True)
+        if sudo:
+            subprocess.run(
+                [
+                    "sudo",
+                    "env",
+                    f"PKG_CONFIG_PATH={env['PKG_CONFIG_PATH']}",
+                    "make",
+                    "install",
+                ],
+                check=True,
+            )
+        else:
+            subprocess.run(["make", "install"], env=env, check=True)
     except FileNotFoundError:
         install_error("make not found")
     except subprocess.CalledProcessError as e:
         install_error(f"Error: app installation failed (exit code {e.returncode})")
     except OSError as e:
         install_error(f"Error executing make: {e}")
+
+
+def dnf_install_lua() -> None:
+    env = os.environ.copy()
+    pkg_path = env.get("PKG_CONFIG_PATH", "")
+    env["PKG_CONFIG_PATH"] = (
+        f"/usr/local/lib/pkgconfig:{pkg_path}"
+        if pkg_path
+        else "/usr/local/lib/pkgconfig"
+    )
+
+    check = subprocess.run(
+        ["pkg-config", "--exists", "lua5.4"],
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    if check.returncode == 0:
+        print(
+            f"{Color.GREEN.value}Lua 5.4 already installed, skipping build.{Color.RESET.value}"
+        )
+        return
+
+    pc_content = """\
+V=5.4
+R=5.4.8
+prefix=/usr/local
+INSTALL_BIN=${prefix}/bin
+INSTALL_INC=${prefix}/include
+INSTALL_LIB=${prefix}/lib
+INSTALL_MAN=${prefix}/man/man1
+
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: Lua
+Description: An Extensible Extension Language
+Version: ${R}
+Requires:
+Libs: -L${libdir} -llua -lm -ldl
+Cflags: -I${includedir}
+"""
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tarball = os.path.join(tmp, "lua-5.4.8.tar.gz")
+        src_dir = os.path.join(tmp, "lua-5.4.8")
+        pc_tmp = os.path.join(tmp, "lua5.4.pc")
+
+        try:
+            subprocess.run(
+                [
+                    "curl",
+                    "-L",
+                    "-R",
+                    "-o",
+                    tarball,
+                    "https://www.lua.org/ftp/lua-5.4.8.tar.gz",
+                ],
+                check=True,
+            )
+        except FileNotFoundError:
+            install_error("curl not found")
+        except subprocess.CalledProcessError as e:
+            install_error(f"Error: Lua download failed (exit code {e.returncode})")
+        except OSError as e:
+            install_error(f"Error executing curl: {e}")
+
+        with tarfile.open(tarball, "r:gz") as tar:
+            tar.extractall(path=tmp, filter="data")
+
+        try:
+            subprocess.run(["make", "all", "test"], cwd=src_dir, check=True)
+            subprocess.run(
+                ["sudo", "make", "install", "INSTALL_TOP=/usr/local"],
+                cwd=src_dir,
+                check=True,
+            )
+            with open(pc_tmp, "w", encoding="utf-8") as f:
+                f.write(pc_content)
+            subprocess.run(
+                [
+                    "sudo",
+                    "install",
+                    "-Dm644",
+                    pc_tmp,
+                    "/usr/local/lib/pkgconfig/lua5.4.pc",
+                ],
+                check=True,
+            )
+        except FileNotFoundError:
+            install_error("make not found")
+        except subprocess.CalledProcessError as e:
+            install_error(f"Error: Lua build failed (exit code {e.returncode})")
+        except OSError as e:
+            install_error(f"Error executing make: {e}")
 
 
 def lin_install_deps(pkg_manager: PkgManager) -> None:
@@ -63,9 +178,8 @@ def lin_install_deps(pkg_manager: PkgManager) -> None:
         "make",
         "pkgconf-pkg-config",
         "SDL3-devel",
-        "SDL_image",
+        "SDL3_image-devel",
         "glib2-devel",
-        "lua-devel",
         "fontconfig-devel",
     ]
 
@@ -98,6 +212,9 @@ def lin_install_deps(pkg_manager: PkgManager) -> None:
         install_error(f"Error: package installation failed (exit code {e.returncode})")
     except OSError as e:
         install_error(f"Error executing package manager: {e}")
+
+    if pkg_manager == PkgManager.DNF:
+        dnf_install_lua()
 
 
 def continue_prompt() -> None:

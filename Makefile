@@ -1,6 +1,7 @@
 CC = gcc
 PREFIX ?= /usr/local
 LUA_PKG ?= lua5.4
+LUAC ?= $(shell command -v luac5.4 || command -v luac)
 PKGS = sdl3 sdl3-image glib-2.0 gio-2.0 $(LUA_PKG) fontconfig
 
 CFLAGS ?= -O2 -g
@@ -51,7 +52,7 @@ TESTENV = SDL_VIDEO_DRIVER=offscreen XDG_CONFIG_HOME=$(TESTDIR)/config \
           XDG_DATA_HOME=$(TESTDIR)/data XDG_CACHE_HOME=$(TESTDIR)/cache
 
 check: $(BIN)
-	luac5.4 -p $(RUNTIME) examples/*.lua tests/*.lua
+	$(LUAC) -p $(RUNTIME) examples/*.lua tests/*.lua
 	rm -rf $(BUILD)/test
 	$(TESTENV) ./$(BIN) --config tests/run.lua
 
