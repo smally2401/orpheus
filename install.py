@@ -201,7 +201,7 @@ def main() -> None:
     system: str = platform.system()
     if system == "Linux":
         linux_install()
-    elif system == "Windows":
+    elif system == "Windows" or "MINGW64_NT" in system:
         windows_install()
     else:
         install_error(f"Platform {system} not supported")
