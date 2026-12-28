@@ -33,6 +33,6 @@ A list of planned tasks, improvements and outstanding issues.
 ## Testing
 
 - [x] Test install script on Windows
-- [ ] Test install script on Arch
+- [x] Test install script on Arch
 - [ ] Test install script on Fedora
 - [ ] Test configuration and playlists on Windows
