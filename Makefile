@@ -15,14 +15,17 @@ RUNTIME = $(sort $(wildcard runtime/*.lua))
 ifeq ($(OS),Windows_NT)
 	EXE    = .exe
 	LDLIBS += $(shell pkg-config --libs $(PKGS)) -lm
-else
+else ifeq ($(shell uname -s), Linux)
 	EXE    =
 	LDLIBS += $(shell pkg-config --libs $(PKGS)) -lm -lpthread -ldl
+else
+	$(error Unsupported platform)
 endif
 
-all: orpheus$(EXE)
+BIN = orpheus$(EXE)
+all: $(BIN)
 
-orpheus$(EXE): $(OBJ)
+$(BIN): $(OBJ)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 $(BUILD):
@@ -47,25 +50,45 @@ TESTDIR = $(CURDIR)/$(BUILD)/test
 TESTENV = SDL_VIDEO_DRIVER=offscreen XDG_CONFIG_HOME=$(TESTDIR)/config \
           XDG_DATA_HOME=$(TESTDIR)/data XDG_CACHE_HOME=$(TESTDIR)/cache
 
-check: orpheus
+check: $(BIN)
 	luac5.4 -p $(RUNTIME) examples/*.lua tests/*.lua
 	rm -rf $(BUILD)/test
-	$(TESTENV) ./orpheus --config tests/run.lua
+	$(TESTENV) ./$(BIN) --config tests/run.lua
 
-run: orpheus
-	$(DEVENV) ./orpheus $(ARGS)
+run: $(BIN)
+	$(DEVENV) ./$(BIN) $(ARGS)
 
-install: orpheus
-	install -Dm755 orpheus $(DESTDIR)$(PREFIX)/bin/orpheus
+ifeq ($(OS),Windows_NT)
+
+APPDIR ?= $(shell cygpath -u "$(LOCALAPPDATA)")/Programs/orpheus
+
+install: $(BIN)
+	mkdir -p "$(APPDIR)/bin" "$(APPDIR)/etc"
+	cp $(BIN) "$(APPDIR)/bin/"
+	ldd $(BIN) | awk -v p="$(MINGW_PREFIX)/" 'index($$3, p) == 1 {print $$3}' | xargs -I{} cp {} "$(APPDIR)/bin/"
+	cp $(MINGW_PREFIX)/bin/gspawn-win64-helper*.exe "$(APPDIR)/bin/"
+	cp -rL $(MINGW_PREFIX)/etc/fonts "$(APPDIR)/etc/"
+	cp LICENSE README.md ARCHITECTURE.md "$(APPDIR)/"
+	cp -r examples "$(APPDIR)/"
+
+uninstall:
+	rm -rf "$(APPDIR)"
+
+else
+
+install: $(BIN)
+	install -Dm755 orpheus $(DESTDIR)$(PREFIX)/bin/$(BIN)
 	install -d $(DESTDIR)$(PREFIX)/share/doc/orpheus/examples
 	install -m644 README.md ARCHITECTURE.md $(DESTDIR)$(PREFIX)/share/doc/orpheus/
 	install -m644 examples/*.lua $(DESTDIR)$(PREFIX)/share/doc/orpheus/examples/
 
 uninstall:
-	rm -f $(DESTDIR)$(PREFIX)/bin/orpheus
+	rm -f $(DESTDIR)$(PREFIX)/bin/$(BIN)
 	rm -rf $(DESTDIR)$(PREFIX)/share/doc/orpheus
 
+endif
+
 clean:
-	rm -rf $(BUILD) orpheus$(EXE)
+	rm -rf $(BUILD) $(BIN)
 
 .PHONY: all run check install uninstall clean

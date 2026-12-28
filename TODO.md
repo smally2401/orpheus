@@ -2,6 +2,10 @@
 
 A list of planned tasks, improvements and outstanding issues.
 
+## Installation
+
+- [ ] Add install and uninstall scripts
+
 ## Support
 
 - [ ] Simpler installation method for Windows

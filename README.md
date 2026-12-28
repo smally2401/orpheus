@@ -76,8 +76,8 @@ This produces the `orpheus` executable in `/usr/local/bin/orpheus`.
 ### 3. Run
 
 ```sh
-orpheus                    # opens your library (~/Music)
-orpheus song.mp3           # plays a file
+orpheus # opens your library (~/Music)
+orpheus song.mp3 # plays a file
 orpheus ~/Music/SomeAlbum  # plays a folder
 ```
 
