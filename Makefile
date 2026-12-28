@@ -44,7 +44,7 @@ $(BUILD)/runtime_embed.o: $(BUILD)/runtime_embed.c
 	$(CC) -std=c99 -c -o $@ $<
 
 TESTDIR = $(CURDIR)/$(BUILD)/test
-TESTEMV = SDL_VIDEO_DRIVER=offscreen XDG_CONFIG_HOME=$(TESTDIR)/config \
+TESTENV = SDL_VIDEO_DRIVER=offscreen XDG_CONFIG_HOME=$(TESTDIR)/config \
           XDG_DATA_HOME=$(TESTDIR)/data XDG_CACHE_HOME=$(TESTDIR)/cache
 
 check: orpheus
