@@ -2,9 +2,14 @@
 
 A list of planned tasks, improvements and outstanding issues.
 
+## Audio Features
+
+- [ ] Gapless playback
+- [ ] Playback speed control
+
 ## Installation
 
-- [ ] Add install and uninstall scripts
+- [x] Add install and uninstall scripts
 
 ## Support
 

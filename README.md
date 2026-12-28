@@ -10,8 +10,21 @@ Supported formats: **MP3, FLAC, Ogg Vorbis, Wav**
 
 ## Installation
 
-- [Installing on Linux](#installing-on-linux)
-- [Building on Windows](#building-on-windows)
+### 1. Install requirements
+
+The wrapper install script uses [Python3](https://www.python.org/downloads/).
+On Windows it is required to run the script from a [MSYS2](https://www.msys2.org)
+UCRT64 terminal.
+
+### 2. Run the install script
+
+The script will handle installing dependencies and building the project for you.
+
+```sh
+git clone https://github.com/smally2401/orpheus.git
+cd orpheus
+python3 install.py
+```
 
 ## Table of Contents
 
@@ -34,89 +47,6 @@ Supported formats: **MP3, FLAC, Ogg Vorbis, Wav**
 - [Drawing API](#drawing-api)
 - [Replacing the Runtime](#replacing-the-runtime)
 - [Architecture](#architecture)
-- [License](#license)
-
-## Installing on Linux
-
-### 1. Install the Dependencies
-
-You need a C compiler, `make`, `pkg-config` and these libraries:
-SDL3, SDL3_image, GLib/GIO, Lua 5.4 and fontconfig.
-
-**Debian / Ubuntu** (Debian 13+, Ubuntu 25.04+):
-
-```sh
-sudo apt install build-essential pkg-config libsdl3-dev libsdl3-image-dev \
-                 libglib2.0-dev liblua5.4-dev libfontconfig-dev
-```
-
-**Arch Linux**:
-
-```sh
-sudo pacman -S base-devel sdl3 sdl3_image glib2 lua54 fontconfig
-```
-
-**Fedora**:
-
-```sh
-sudo dnf install gcc make pkgconf-pkg-config SDL3-devel SDL_image-devel \
-                 glib2-devel lua-devel fontconfig-devel
-```
-
-### 2. Build
-
-```sh
-git clone https://github.com/smally2401/orpheus.git
-cd orpheus
-sudo make install
-```
-
-This produces the `orpheus` executable in `/usr/local/bin/orpheus`.
-
-### 3. Run
-
-```sh
-orpheus # opens your library (~/Music)
-orpheus song.mp3 # plays a file
-orpheus ~/Music/SomeAlbum  # plays a folder
-```
-
-## Building on Windows
-
-Windows builds use [MSYS2](https://www.msys2.org), which provides GCC and
-prebuild Windows versions of all the libraries orpheus needs.
-
-### 1. Install MSYS2 and the Dependencies
-
-1. Install MSYS2 from https://www.msys2.org
-2. Open the **MSYS2 UCRT64** terminal from the start menu
-3. Install the build tools and libraries:
-
-```sh
-pacman -S --needed git make \
- mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf \
- mingw-w64-ucrt-x86_64-sdl3 mingw-w64-ucrt-x86_64-sdl3-image \
- mingw-w64-ucrt-x86_64-glib2 mingw-w64-ucrt-x86_64-lua54 \
- mingw-w64-ucrt-x86_64-fontconfig
-```
-
-### 2. Build
-
-In the same UCRT64 terminal:
-
-```sh
-git clone https://github.com/smally2401/orpheus.git
-cd orpheus
-make install
-```
-
-### 3. Add to Your Path:
-
-```sh
-$dir = "$env:LOCALAPPDATA\Programs\orpheus\bin"
-$old = [Environment]::GetEnvironmentVariable("Path", "User")
-[Environment]::SetEnvironmentVariable("Path", "$old;$dir", "User")
-```
 
 ## The Config File
 

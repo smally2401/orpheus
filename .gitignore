@@ -3,3 +3,4 @@ orpheus
 dev/
 .cache/
 compile_commands.json
+__pycache__/
