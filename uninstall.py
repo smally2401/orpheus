@@ -17,7 +17,7 @@ def run_make(sudo: bool) -> None:
     except FileNotFoundError:
         install_error("make not found")
     except subprocess.CalledProcessError as e:
-        install_error(f"Error: app installation failed (exit code {e.returncode})")
+        install_error(f"Error: app uninstallation failed (exit code {e.returncode})")
     except OSError as e:
         install_error(f"Error executing make: {e}")
 
@@ -31,7 +31,9 @@ def main() -> None:
     else:
         install_error(f"Platform {system} not supported")
 
-    print(f"{Color.GREEN.value}Installation finished successfully!{Color.RESET.value}")
+    print(
+        f"{Color.GREEN.value}Uninstallation finished successfully!{Color.RESET.value}"
+    )
 
 
 if __name__ == "__main__":

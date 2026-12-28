@@ -11,6 +11,7 @@ from enum import Enum
 class Color(Enum):
     RED = "\033[31m"
     GREEN = "\033[32m"
+    YELLOW = "\033[33m"
     RESET = "\033[0m"
 
 
@@ -99,6 +100,32 @@ def lin_install_deps(pkg_manager: PkgManager) -> None:
         install_error(f"Error executing package manager: {e}")
 
 
+def continue_prompt() -> None:
+    print(
+        f"{Color.YELLOW.value}"
+        "Warning: unsupported package manager\n\n"
+        "The following libraries will be required for installation:\n"
+        "make\n"
+        "gcc\n"
+        "pkg-config\n"
+        "SDL3\n"
+        "SDL3_image\n"
+        "GLib 2\n"
+        "Lua 5.4\n"
+        "fontconfig\n"
+        f"{Color.RESET.value}"
+    )
+
+    while True:
+        answer = input("Continue to installation anyways? (y/n): ").upper()
+        if answer == "Y":
+            break
+        elif answer == "N":
+            install_error("Cancelled installation")
+        else:
+            print("Please enter y or n")
+
+
 def match_pkg_manager() -> None:
     pkg_manager: PkgManager | None = None
 
@@ -109,7 +136,7 @@ def match_pkg_manager() -> None:
     elif shutil.which("pacman"):
         pkg_manager = PkgManager.PACMAN
     else:
-        pass
+        continue_prompt()
 
     if pkg_manager:
         lin_install_deps(pkg_manager)
