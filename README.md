@@ -29,10 +29,10 @@ cd orpheus
 ## API Documentation
 
 The installer will automatically install the orpheus API documentation on your
-device. You can also generate them by running:
+device. You can also generate and open it by running:
 
 ```sh
-mdbook build docs
+mdbook build docs && xdg-open docs/book/index.html
 ```
 
 ## Doxygen Documentation

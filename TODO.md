@@ -6,6 +6,7 @@ A list of planned tasks, improvements and outstanding issues.
 
 - [ ] Gapless playback
 - [ ] Playback speed control
+- [ ] Opus support
 
 ## Installation
 
@@ -23,6 +24,7 @@ A list of planned tasks, improvements and outstanding issues.
 - [ ] Add last.fm example
 - [ ] Add MPRIS example
 - [ ] Add Spotify-ish UI example
+- [ ] LuaCATS annotations
 
 ## Developer Documentation
 
