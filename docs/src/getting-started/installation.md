@@ -21,18 +21,18 @@ cd orpheus
 ./install.py
 ```
 
-What install.py does
+What `install.py` does
 
-- On Linux: detects apt, dnf or pacman and installs the required
-  development libraries (on Fedora/dnf, it also builds and installs Lua 5.4
-  to /usr/local if not already present). If your package manager isn't
+- On Linux: detects `apt`, `dnf` or `pacman` and installs the required
+  development libraries (on Fedora/`dnf`, it also builds and installs Lua 5.4
+  to `/usr/local` if not already present). If your package manager isn't
   recognized, it lists the required libraries and asks if you want to continue.
-  Once build, it installs orpheus and its documentation system-wide (prompts
-  for sudo).
+  Once build, it installs `orpheus` and its documentation system-wide (prompts
+  for `sudo`).
 - On Windows (MSYS2 UCRT64): installs the required MinGW-UCRT64 packages
-  with pacman, builds and installs orpheus, and prints a PowerShell snippet
-  to add %LOCALAPPDATA%\Programs\orpheus\bin to your user PATH so you can
-  run orpheus from anywhere:
+  with pacman, builds and installs `orpheus`, and prints a PowerShell snippet
+  to add `%LOCALAPPDATA%\Programs\orpheus\bin` to your user `PATH` so you can
+  run `orpheus` from anywhere:
 
 ```sh
 $dir = "$env:LOCALAPPDATA\Programs\orpheus\bin"
