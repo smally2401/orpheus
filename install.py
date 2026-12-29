@@ -168,6 +168,7 @@ def lin_install_deps(pkg_manager: PkgManager) -> None:
         "libglib2.0-dev",
         "liblua5.4-dev",
         "libfontconfig-dev",
+        "mdbook",
     ]
 
     dnf_cmd = [
@@ -181,6 +182,7 @@ def lin_install_deps(pkg_manager: PkgManager) -> None:
         "SDL3_image-devel",
         "glib2-devel",
         "fontconfig-devel",
+        "mdbook",
     ]
 
     pacman_cmd = [
@@ -194,6 +196,7 @@ def lin_install_deps(pkg_manager: PkgManager) -> None:
         "glib2",
         "lua54",
         "fontconfig",
+        "mdbook",
     ]
 
     match pkg_manager:
@@ -282,6 +285,7 @@ def win_install_deps() -> None:
         "mingw-w64-ucrt-x86_64-glib2",
         "mingw-w64-ucrt-x86_64-lua54",
         "mingw-w64-ucrt-x86_64-fontconfig",
+        "mingw-w64-ucrt-x86_64-mdbook",
     ]
 
     try:

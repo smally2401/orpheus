@@ -545,9 +545,13 @@ different default GUI as `orpheus/default.lua`. When hacking on the
 runtime, `--runtime runtime/` loads it from the source tree without
 rebuilding.
 
-## Architecture
+## Doxygen Documentation
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together.
+To generate and open Doxygen docs for the C code, run:
+
+```sh
+doxygen Doxyfile && xdg-open html/index.html
+```
 
 ## License
 

@@ -27,7 +27,7 @@ A list of planned tasks, improvements and outstanding issues.
 
 ## Developer Documentation
 
-- [ ] Add Doxygen comments for .h files
+- [x] Add Doxygen comments for .h files
 - [ ] Add Doxygen comments for .c files
 
 ## Testing

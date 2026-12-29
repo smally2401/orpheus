@@ -1,3 +1,6 @@
+GREEN := \033[0;32m
+RESET := \033[0m
+
 CC = gcc
 PREFIX ?= /usr/local
 LUA_PKG ?= lua5.4
@@ -69,8 +72,13 @@ install: $(BIN)
 	ldd $(BIN) | awk -v p="$(MINGW_PREFIX)/" 'index($$3, p) == 1 {print $$3}' | xargs -I{} cp {} "$(APPDIR)/bin/"
 	cp $(MINGW_PREFIX)/bin/gspawn-win64-helper*.exe "$(APPDIR)/bin/"
 	cp -rL $(MINGW_PREFIX)/etc/fonts "$(APPDIR)/etc/"
-	cp LICENSE README.md ARCHITECTURE.md "$(APPDIR)/"
+	cp LICENSE "$(APPDIR)/"
 	cp -r examples "$(APPDIR)/"
+	mdbook build docs
+	cp -r docs/book "$(APPDIR)/"
+
+	@printf "\n$(GREEN)orpheus binary installed in $(APPDIR)/bin/$(BIN)$(RESET)\n"
+	@printf "$(GREEN)$orpheus documentation installed in $(APPDIR)/book(RESET)\n"
 
 uninstall:
 	rm -rf "$(APPDIR)"
@@ -80,8 +88,14 @@ else
 install: $(BIN)
 	install -Dm755 orpheus $(DESTDIR)$(PREFIX)/bin/$(BIN)
 	install -d $(DESTDIR)$(PREFIX)/share/doc/orpheus/examples
-	install -m644 README.md ARCHITECTURE.md $(DESTDIR)$(PREFIX)/share/doc/orpheus/
+	install -m644 LICENSE $(DESTDIR)$(PREFIX)/share/doc/orpheus/
 	install -m644 examples/*.lua $(DESTDIR)$(PREFIX)/share/doc/orpheus/examples/
+	mdbook build docs
+	install -d $(DESTDIR)$(PREFIX)/share/doc/orpheus/book
+	cp -a docs/book/. $(DESTDIR)$(PREFIX)/share/doc/orpheus/book/
+
+	@printf "\n$(GREEN)orpheus binary installed in $(DESTDIR)$(PREFIX)/bin/$(BIN)$(RESET)\n"
+	@printf "$(GREEN)orpheus documentation installed in $(DESTDIR)$(PREFIX)/share/doc/orpheus/$(RESET)\n"
 
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/$(BIN)
