@@ -19,8 +19,7 @@ A list of planned tasks, improvements and outstanding issues.
 ## User Documentation
 
 - [ ] Explain each feature in more detail
-- [ ] Add Windows details
-- [ ] Move to mdBook
+- [x] Move to mdBook
 - [ ] Add last.fm example
 - [ ] Add MPRIS example
 - [ ] Add Spotify-ish UI example
@@ -34,5 +33,5 @@ A list of planned tasks, improvements and outstanding issues.
 
 - [x] Test install script on Windows
 - [x] Test install script on Arch
-- [ ] Test install script on Fedora
+- [x] Test install script on Fedora
 - [ ] Test configuration and playlists on Windows
