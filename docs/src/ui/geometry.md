@@ -3,7 +3,8 @@
 Every widget is positioned and sized relative to its parent using four fields:
 `x`, `y`, `w`, and `h`. All four are optional and default to `0`, which is
 why leaving `w` and `h` off a widget makes it automatically fill its parent.
-Here's a quick example:
+
+## Quick example
 
 ```lua
 local ui = orpheus.ui

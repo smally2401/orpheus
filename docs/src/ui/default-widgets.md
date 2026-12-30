@@ -3,7 +3,8 @@
 Before your `init.lua` runs, orpheus builds its default interface out of plain
 widgets and attaches them to `orpheus.ui.root`. Every widget has a string `id`,
 so you can grab any piece with `ui.get(id)` and tweak, hide, move, or remove it.
-Here's a quick example:
+
+## Quick example
 
 ```lua
 local ui = orpheus.ui

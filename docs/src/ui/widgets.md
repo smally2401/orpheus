@@ -5,8 +5,9 @@ orpheus includes eight widget classes ready to drop into your layout:
 `ui.Image`, and `ui.List`.
 
 To create a widget, call its class with a table of fields, then attach it to
-`ui.root` (or any parent widget) with `ui.add` or `parent:add`. Here's a
-quick example:
+`ui.root` (or any parent widget) with `ui.add` or `parent:add`.
+
+## Quick example
 
 ```lua
 local ui = orpheus.ui

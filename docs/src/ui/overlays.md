@@ -3,8 +3,9 @@
 Overlays are widgets drawn on top of the normal widget tree, ideal for
 right click menus, quick text prompts, notification toasts, or your own custom
 dialogs. orpheus provides three ready-made helpers (`ui.popup`, `ui.prompt`, and
-`ui.notify`) plus `ui.open` / `ui.close` for rolling your own. Here's a quick
-example:
+`ui.notify`) plus `ui.open` / `ui.close` for rolling your own.
+
+## Quick example
 
 ```lua
 local ui = orpheus.ui
@@ -113,3 +114,7 @@ dialog = ui.Box {
 
 ui.open(dialog)
 ```
+
+**Good to know:** `ui.open(w)` registers the widget's `id` (and its
+children's IDs) with `ui.get`, and `ui.close(w)` unregisters them and clears
+focus if the overlay held it.
