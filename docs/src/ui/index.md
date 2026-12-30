@@ -16,13 +16,13 @@ classes.
 
 ## In this section
 
-- **[Default Widgets](default-widgets.md)**: the built-in layour, widget IDs.
+- **[Default Widgets](default-widgets.md)** - the built-in layour, widget IDs.
   and how to move, hide, or remove them.
-- **[Geometry & Layout](geometry.md)**: how `x`, `y`, `w`, and `h` work
+- **[Geometry & Layout](geometry.md)** - how `x`, `y`, `w`, and `h` work
   (pixels, negative anchors, stretching, percentages, and functions).
-- **[Built-in Widgets](widgets.md)**: `Widget`, `Box`, `Label`, `Button`,
+- **[Built-in Widgets](widgets.md)** - `Widget`, `Box`, `Label`, `Button`,
   `Slider`, `TextInput`, `List`, and `Image`, plus their fields and methods.
-- **[Overlays (Popups, Prompts & Toasts)](overlays.md)**: context menus,
+- **[Overlays (Popups, Prompts & Toasts)](overlays.md)** - context menus,
   text prompts, notifications, and custom overlays.
-- **[Custom Widgets & Callbacks](custom-widgets.md)**: extending widgets with
+- **[Custom Widgets & Callbacks](custom-widgets.md)** - extending widgets with
   `:extend`, drawing in `render`, and handling mouse/key events.
