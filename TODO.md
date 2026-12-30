@@ -11,6 +11,7 @@ A list of planned tasks, improvements and outstanding issues.
 ## Installation
 
 - [x] Add install and uninstall scripts
+- [x] Change mdBook to be installed via cargo
 
 ## Support
 
@@ -37,3 +38,4 @@ A list of planned tasks, improvements and outstanding issues.
 - [x] Test install script on Arch
 - [x] Test install script on Fedora
 - [ ] Test configuration and playlists on Windows
+- [ ] Test cargo and mdBook installation

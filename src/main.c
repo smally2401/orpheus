@@ -57,7 +57,7 @@ static void mods_string(SDL_Keymod m, char* buf, size_t n)
     }
     if (m & SDL_KMOD_GUI)
     {
-        g_strlcat(buf, "gui+", n);
+        g_strlcat(buf, "super+", n);
     }
 
     size_t l = strlen(buf);

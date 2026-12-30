@@ -78,7 +78,7 @@ install: $(BIN)
 	cp -r docs/book "$(APPDIR)/"
 
 	@printf "\n$(GREEN)orpheus binary installed in $(APPDIR)/bin/$(BIN)$(RESET)\n"
-	@printf "$(GREEN)$orpheus documentation installed in $(APPDIR)/book(RESET)\n"
+	@printf "$(GREEN)orpheus documentation installed in $(APPDIR)/book$(RESET)\n"
 
 uninstall:
 	rm -rf "$(APPDIR)"

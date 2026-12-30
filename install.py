@@ -36,6 +36,9 @@ def run_make(sudo: bool) -> None:
         else "/usr/local/lib/pkgconfig"
     )
 
+    cargo_bin = os.path.expanduser("~/.cargo/bin")
+    env["PATH"] = f"{cargo_bin}:{env.get('PATH', '')}"
+
     try:
         subprocess.run(["make"], env=env, check=True)
         if sudo:
@@ -43,6 +46,7 @@ def run_make(sudo: bool) -> None:
                 [
                     "sudo",
                     "env",
+                    f"PATH={env['PATH']}",
                     f"PKG_CONFIG_PATH={env['PKG_CONFIG_PATH']}",
                     "make",
                     "install",
@@ -161,6 +165,7 @@ def lin_install_deps(pkg_manager: PkgManager) -> None:
         "sudo",
         "apt",
         "install",
+        "-y",
         "build-essential",
         "pkg-config",
         "libsdl3-dev",
@@ -168,13 +173,14 @@ def lin_install_deps(pkg_manager: PkgManager) -> None:
         "libglib2.0-dev",
         "liblua5.4-dev",
         "libfontconfig-dev",
-        "mdbook",
+        "cargo",
     ]
 
     dnf_cmd = [
         "sudo",
         "dnf",
         "install",
+        "-y",
         "gcc",
         "make",
         "pkgconf-pkg-config",
@@ -182,7 +188,7 @@ def lin_install_deps(pkg_manager: PkgManager) -> None:
         "SDL3_image-devel",
         "glib2-devel",
         "fontconfig-devel",
-        "mdbook",
+        "cargo",
     ]
 
     pacman_cmd = [
@@ -190,13 +196,14 @@ def lin_install_deps(pkg_manager: PkgManager) -> None:
         "pacman",
         "-S",
         "--needed",
+        "--noconfirm",
         "base-devel",
         "sdl3",
         "sdl3_image",
         "glib2",
         "lua54",
         "fontconfig",
-        "mdbook",
+        "rust",
     ]
 
     match pkg_manager:
@@ -209,6 +216,7 @@ def lin_install_deps(pkg_manager: PkgManager) -> None:
 
     try:
         subprocess.run(cmd, check=True)
+        subprocess.run(["cargo", "install", "mdbook"], check=True)
     except FileNotFoundError:
         install_error("Package manager not found")
     except subprocess.CalledProcessError as e:

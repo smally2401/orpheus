@@ -1,9 +1,11 @@
 [book]
 authors = ["smally"]
 language = "en"
-multilingual = false
 src = "src"
 title = "orpheus API"
 
 [output.html]
 additional-css = ["custom.css"]
+
+[output.html.playground]
+copyable = true

@@ -1,0 +1,11 @@
+pre > code,
+pre > .hljs {
+	background-color: color-mix(in srgb, var(--bg), black 20%) !important;
+	border-radius: 6px;
+}
+
+:not(pre) > code {
+	background-color: color-mix(in srgb, var(--bg), black 30%) !important;
+	padding: 0.15em 0.35em;
+	border-radius: 4px;
+}
