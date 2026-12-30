@@ -4,14 +4,14 @@ orpheus ships with `install.py` and `uninstall.py` scripts that handle
 installing system dependencies, building the app, and placing `orpheus` on your
 system.
 
-## 1. Requirements
+## Requirements
 
 - [Git](https://git-scm.com/)
 - [Python3](https://www.python.org/downloads/)
 - **Windows only:** [MSYS2](https://www.msys2.org) (you must run the scripts
   from the **MSYS2 UCRT64** terminal)
 
-## 2. Install
+## Install
 
 Clone the repository and run `./install.py`:
 
@@ -40,7 +40,7 @@ $old = [Environment]::GetEnvironmentVariable("Path", "User")
 [Environment]::SetEnvironmentVariable("Path", "$old;$dir", "User")
 ```
 
-## 3. Run it
+## Run
 
 Once installed, you can launch orpheus from any folder:
 

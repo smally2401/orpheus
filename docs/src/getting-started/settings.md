@@ -15,7 +15,7 @@ O.config.restore_session = true
 O.window.set_fps(60, 10)
 ```
 
-## `orpheus.config`
+## orpheus.config
 
 All fields below can be changed directly in `init.lua`:
 
@@ -41,7 +41,7 @@ All fields below can be changed directly in `init.lua`:
 - `idle` (`integer`, default `10`): target FPS after 750 ms with no input, so an
   idle player uses very little CPU (clamped to `1..240`).
 
-## `orpheus.paths`
+## orpheus.paths
 
 `orpheus.paths` is a read-only table of resolved directories for your system:
 

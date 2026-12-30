@@ -26,7 +26,7 @@ Anywhere orpheus expects a color, you can pass:
 - RGBA tabkes: `{ r, g, b }` or `{ r, g, b, a }` with numbers from `0` to
   `255` (missing `a` defaults to `255`).
 
-## `orpheus.theme`
+## orpheus.theme
 
 | key             | type            | default     | what it styles                                                         |
 | --------------- | --------------- | ----------- | ---------------------------------------------------------------------- |
