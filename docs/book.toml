@@ -2,7 +2,7 @@
 authors = ["smally"]
 language = "en"
 src = "src"
-title = "orpheus API"
+title = "orpheus v0.2.0 API"
 
 [output.html]
 additional-css = ["custom.css"]
