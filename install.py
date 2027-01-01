@@ -134,9 +134,6 @@ def install_windows(tmp: Path) -> None:
     with zipfile.ZipFile(archive) as zf:
         zf.extractall(app_dir)
 
-    shutil.copy2("LICENSE", app_dir / "LICENSE")
-    shutil.copytree("examples", app_dir / "examples", dirs_exist_ok=True)
-
     print(
         f"{Color.GREEN.value}"
         "Installation finished successfully! "

@@ -31,7 +31,7 @@ make APPDIR="$STAGE_DIR" install
 echo "==> Creating $OUT_ZIP..."
 (
     cd "$STAGE_DIR"
-    zip -r "$OUT_ZIP" bin etc book
+    zip -r "$OUT_ZIP" bin etc book examples LICENSE
 )
 
 echo "==> Done!"
