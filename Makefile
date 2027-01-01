@@ -2,12 +2,15 @@ GREEN := \033[0;32m
 RESET := \033[0m
 
 CC = gcc
-PREFIX ?= /usr/local
+PREFIX ?= $(HOME)/.local
 LUA_PKG ?= lua5.4
 LUAC ?= $(shell command -v luac5.4 || command -v luac)
-PKGS = sdl3 sdl3-image glib-2.0 gio-2.0 $(LUA_PKG) fontconfig
 
-CFLAGS ?= -O2 -g
+STATIC_PKGS  = sdl3-image sdl3 $(LUA_PKG)
+DYNAMIC_PKGS = glib-2.0 gio-2.0 fontconfig
+PKGS         = $(STATIC_PKGS) $(DYNAMIC_PKGS)
+
+CFLAGS ?= -O2
 CPPFLAGS_ALL = -std=c99 -D_DEFAULT_SOURCE -Ivendor $(shell pkg-config --cflags $(PKGS))
 WARN = -Wall -Wextra -Wpedantic -Wshadow -Wno-overlength-strings
 
@@ -21,7 +24,10 @@ ifeq ($(OS),Windows_NT)
 	LDLIBS += $(shell pkg-config --libs $(PKGS)) -lm
 else ifeq ($(shell uname -s), Linux)
 	EXE    =
-	LDLIBS += $(shell pkg-config --libs $(PKGS)) -lm -lpthread -ldl
+	STATIC_LIBS = $(filter-out -lm -lpthread -pthread,$(shell pkg-config --libs $(STATIC_PKGS)))
+	LDLIBS += -Wl,-Bstatic $(STATIC_LIBS) \
+	          -Wl,-Bdynamic $(shell pkg-config --libs $(DYNAMIC_PKGS)) \
+	          -lm -lpthread -ldl
 else
 	$(error Unsupported platform)
 endif
