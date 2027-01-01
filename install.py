@@ -104,7 +104,9 @@ def main() -> None:
             install_windows(tmp_path)
         else:
             script_error(f"Unsupported platform: {system}")
-    input("Press enter to exit... ")
+
+    if sys.stdin.isatty():
+        input("Press Enter to exit... ")
 
 
 if __name__ == "__main__":
