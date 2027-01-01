@@ -4,27 +4,17 @@ import os
 import platform
 import shutil
 import subprocess
-import sys
 import tarfile
 import tempfile
 from enum import Enum
 
-
-class Color(Enum):
-    RED = "\033[31m"
-    GREEN = "\033[32m"
-    YELLOW = "\033[33m"
-    RESET = "\033[0m"
+from install import Color, script_error
 
 
 class PkgManager(Enum):
     APT = 1
     DNF = 2
     PACMAN = 3
-
-
-def script_error(err: str) -> None:
-    sys.exit(f"{Color.RED.value}{err}{Color.RESET.value}")
 
 
 def run_make() -> None:

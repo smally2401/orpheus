@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 
+import os
 import platform
 import shutil
 import stat
 import subprocess
+import sys
 import tarfile
 import tempfile
 import urllib.error
 import urllib.request
 import zipfile
-from pathlib import Path
 from enum import Enum
+from pathlib import Path
+from typing import NoReturn
 
 
 class Color(Enum):
@@ -20,7 +23,7 @@ class Color(Enum):
     RESET = "\033[0m"
 
 
-def script_error(err: str) -> None:
+def script_error(err: str) -> NoReturn:
     sys.exit(f"{Color.RED.value}{err}{Color.RESET.value}")
 
 
@@ -118,7 +121,36 @@ def install_linux(tmp: Path) -> None:
 
 
 def install_windows(tmp: Path) -> None:
-    pass
+    archive = tmp / f"orpheus-{RELEASE_FILE}-windows-amd64.zip"
+    download(orpheus_url(archive.name), archive)
+
+    book_dir = build_docs(tmp, "Windows")
+
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if not local_app_data:
+        script_error("LOCALAPPDATA environment variable not set")
+
+    app_dir = Path(local_app_data) / "Programs" / "orpheus"
+    app_dir.mkdir(parents=True, exist_ok=True)
+
+    with zipfile.ZipFile(archive) as zf:
+        zf.extractall(app_dir)
+
+    shutil.copy2("LICENSE", app_dir / "LICENSE")
+    shutil.copytree("examples", app_dir / "examples", dirs_exist_ok=True)
+    shutil.copytree(book_dir, app_dir / "book", dirs_exist_ok=True)
+
+    print(
+        f"{Color.GREEN.value}"
+        "Installation finished successfully! "
+        "To run orpheus from anywhere, add it to your PowerShell path:"
+        f"{Color.RESET.value}"
+    )
+    print(
+        '$dir = "$env:LOCALAPPDATA\\Programs\\orpheus\\bin"\n'
+        '$old = [Environment]::GetEnvironmentVariable("Path", "User")\n'
+        '[Environment]::SetEnvironmentVariable("Path", "$old;$dir", "User")'
+    )
 
 
 def main() -> None:

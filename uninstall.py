@@ -3,7 +3,7 @@
 import platform
 import subprocess
 
-from build import Color, script_error
+from install import Color, script_error
 
 
 def run_make() -> None:
