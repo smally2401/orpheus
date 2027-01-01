@@ -12,7 +12,9 @@ A list of planned tasks, improvements and outstanding issues.
 
 - [x] Add install and uninstall scripts
 - [x] Change mdBook to be installed via cargo
-- [ ] Change to static linking
+- [x] Change to static linking
+- [ ] Make installation a one line curl command
+- [ ] Desktop shortcut for Windows
 
 ## Support
 

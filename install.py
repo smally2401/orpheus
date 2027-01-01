@@ -4,7 +4,6 @@ import os
 import platform
 import shutil
 import stat
-import subprocess
 import sys
 import tarfile
 import tempfile
@@ -31,8 +30,6 @@ OWNER = "smally2401"
 REPO = "orpheus"
 RELEASE_TAG = "v0.2.0-dev"
 RELEASE_FILE = "0.2.0-dev"
-
-MDBOOK_VERSION = "v0.5.4"
 PREFIX = Path.home() / ".local"
 
 
@@ -52,69 +49,17 @@ def orpheus_url(asset_name: str) -> str:
     return f"https://github.com/{OWNER}/{REPO}/releases/download/{RELEASE_TAG}/{asset_name}"
 
 
-def get_mdbook(tmp: Path, system: str) -> Path:
-    existing = shutil.which("mdbook")
-    if existing:
-        return Path(existing)
-
-    if system == "Linux":
-        asset = f"mdbook-{MDBOOK_VERSION}-x86_64-unknown-linux-musl.tar.gz"
-        archive = tmp / asset
-        url = f"https://github.com/rust-lang/mdBook/releases/download/{MDBOOK_VERSION}/{asset}"
-        download(url, archive)
-        with tarfile.open(archive, "r:gz") as tar:
-            tar.extractall(path=tmp, filter="data")
-        binary = tmp / "mdbook"
-        binary.chmod(binary.stat().st_mode | stat.S_IXUSR)
-        return binary
-
-    if system == "Windows":
-        asset = f"mdbook-{MDBOOK_VERSION}-x86_64-pc-windows-msvc.zip"
-        archive = tmp / asset
-        url = f"https://github.com/rust-lang/mdBook/releases/download/{MDBOOK_VERSION}/{asset}"
-        download(url, archive)
-        with zipfile.ZipFile(archive) as zf:
-            zf.extractall(tmp)
-        return tmp / "mdbook.exe"
-
-    script_error(f"Unsupported platform: {system}")
-    return Path()
-
-
-def build_docs(tmp: Path, system: str) -> Path:
-    mdbook = get_mdbook(tmp, system)
-    try:
-        subprocess.run([str(mdbook), "build", "docs"], check=True)
-    except subprocess.CalledProcessError as e:
-        script_error(f"mdbook build failed (exit code {e.returncode})")
-    return Path("docs/book")
-
-
 def install_linux(tmp: Path) -> None:
-    bin_path = tmp / "orpheus"
-    download(orpheus_url(f"orpheus-{RELEASE_FILE}-linux-amd64"), bin_path)
-    bin_path.chmod(bin_path.stat().st_mode | stat.S_IXUSR)
+    archive = tmp / f"orpheus-{RELEASE_FILE}-linux-amd64.tar.gz"
+    download(orpheus_url(archive.name), archive)
 
-    book_dir = build_docs(tmp, "Linux")
+    PREFIX.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(archive, "r:gz") as tar:
+        tar.extractall(path=PREFIX, filter="data")
 
     dest_bin = PREFIX / "bin" / "orpheus"
+    dest_bin.chmod(dest_bin.stat().st_mode | stat.S_IXUSR)
     dest_doc = PREFIX / "share" / "doc" / "orpheus"
-    dest_examples = dest_doc / "examples"
-    dest_book = dest_doc / "book"
-
-    try:
-        subprocess.run(["install", "-Dm755", str(bin_path), str(dest_bin)], check=True)
-        subprocess.run(
-            ["install", "-d", str(dest_examples), str(dest_book)], check=True
-        )
-        subprocess.run(["install", "-m644", "LICENSE", str(dest_doc)], check=True)
-        for lua_file in sorted(Path("examples").glob("*.lua")):
-            subprocess.run(
-                ["install", "-m644", str(lua_file), str(dest_examples)], check=True
-            )
-        subprocess.run(["cp", "-a", f"{book_dir}/.", str(dest_book)], check=True)
-    except subprocess.CalledProcessError as e:
-        script_error(f"Install failed (exit code {e.returncode})")
 
     print(f"\n{Color.GREEN.value}orpheus binary installed in {dest_bin}")
     print(f"orpheus documentation installed in {dest_doc}{Color.RESET.value}")
@@ -135,10 +80,8 @@ def install_windows(tmp: Path) -> None:
         zf.extractall(app_dir)
 
     print(
-        f"{Color.GREEN.value}"
         "Installation finished successfully! "
         "To run orpheus from anywhere, add it to your PowerShell path:"
-        f"{Color.RESET.value}"
     )
     print(
         '$dir = "$env:LOCALAPPDATA\\Programs\\orpheus\\bin"\n'
