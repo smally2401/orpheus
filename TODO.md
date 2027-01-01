@@ -12,6 +12,7 @@ A list of planned tasks, improvements and outstanding issues.
 
 - [x] Add install and uninstall scripts
 - [x] Change mdBook to be installed via cargo
+- [ ] Change to static linking
 
 ## Support
 
@@ -26,6 +27,7 @@ A list of planned tasks, improvements and outstanding issues.
 - [ ] Add MPRIS example
 - [ ] Add Spotify-ish UI example
 - [ ] LuaCATS annotations
+- [ ] "--book" argument to open docs
 
 ## Developer Documentation
 

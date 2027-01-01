@@ -56,7 +56,7 @@ name) and `playlist.order` (an array of saved playlist names).
 
 ## The Playlist object
 
-Each playlist table has these fields:
+### Fields
 
 | field        | type       | default | what it is                                                  |
 | ------------ | ---------- | ------- | ----------------------------------------------------------- |
@@ -66,7 +66,7 @@ Each playlist table has these fields:
 | `unique`     | `boolean?` | `nil`   | WHen `true`, `:add()` skips tracks already in the playlist. |
 | `sorted_by`  | `string?`  | `nil`   | Last sort spec string passed to `:sort()`, if any.          |
 
-## Methods
+### Methods
 
 | signature                              | what it does                                                                                                                                                        |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -100,7 +100,7 @@ keep their previous order.
 Strings are compared case-insensitively, numbers sort before strings, and
 missing fields fall back to `""` (or `0` for `year`).
 
-## Built-in sort keys
+### Built-in sort keys
 
 Any `Track` field works as a sort key (such as `title`, `album`, `disc`,
 `track`, `duration`, or `path`). `playlist.sort_keys` also defines four
@@ -116,7 +116,7 @@ special keys:
 You can add your own custom keys directly to `orpheus.playlist.sort_keys` if
 you want reusable sort rules.
 
-## Sorting helpers
+### Sorting helpers
 
 - `playlist.comparator(spec) -> function(a, b): boolean`: builds a comparator
   function from a sort spec.
