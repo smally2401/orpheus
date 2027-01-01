@@ -6,3 +6,5 @@ compile_commands.json
 __pycache__/
 html/
 deps/
+dist/
+orpheus.exe
