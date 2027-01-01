@@ -124,8 +124,6 @@ def install_windows(tmp: Path) -> None:
     archive = tmp / f"orpheus-{RELEASE_FILE}-windows-amd64.zip"
     download(orpheus_url(archive.name), archive)
 
-    book_dir = build_docs(tmp, "Windows")
-
     local_app_data = os.environ.get("LOCALAPPDATA")
     if not local_app_data:
         script_error("LOCALAPPDATA environment variable not set")
@@ -138,7 +136,6 @@ def install_windows(tmp: Path) -> None:
 
     shutil.copy2("LICENSE", app_dir / "LICENSE")
     shutil.copytree("examples", app_dir / "examples", dirs_exist_ok=True)
-    shutil.copytree(book_dir, app_dir / "book", dirs_exist_ok=True)
 
     print(
         f"{Color.GREEN.value}"
