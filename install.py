@@ -10,8 +10,19 @@ import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
+from enum import Enum
 
-from build import Color, script_error
+
+class Color(Enum):
+    RED = "\033[31m"
+    GREEN = "\033[32m"
+    YELLOW = "\033[33m"
+    RESET = "\033[0m"
+
+
+def script_error(err: str) -> None:
+    sys.exit(f"{Color.RED.value}{err}{Color.RESET.value}")
+
 
 OWNER = "smally2401"
 REPO = "orpheus"
