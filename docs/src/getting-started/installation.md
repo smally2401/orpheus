@@ -1,44 +1,52 @@
 # Installation
 
-orpheus ships with `install.py` and `uninstall.py` scripts that handle
-installing system dependencies, building the app, and placing `orpheus` on your
-system.
+orpheus provides prebuilt release archives for Linux and Windows (`x86_64`)
+along with standalone `install.py` and `uninstall.py` scripts that require no
+package manager or cloned repository.
 
-## Requirements
+## Quick install
 
-- [Git](https://git-scm.com/)
-- [Python3](https://www.python.org/downloads/)
-- **Windows only:** [MSYS2](https://www.msys2.org) (you must run the scripts
-  from the **MSYS2 UCRT64** terminal)
-
-## Install
-
-Clone the repository and run `./install.py`:
+Requires [Python3](https://www.python.org/downloads/). Run:
 
 ```sh
-git clone https://github.com/smally2401/orpheus.git
-cd orpheus
-./install.py
+curl -fsSL https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/install.py | python3
 ```
 
-What `install.py` does
+What `install.py` does:
 
-- On Linux: detects `apt`, `dnf` or `pacman` and installs the required
-  development libraries (on Fedora/`dnf`, it also builds and installs Lua 5.4
-  to `/usr/local` if not already present). If your package manager isn't
-  recognized, it lists the required libraries and asks if you want to continue.
-  Once build, it installs `orpheus` and its documentation system-wide (prompts
-  for `sudo`).
-- On Windows (MSYS2 UCRT64): installs the required MinGW-UCRT64 packages
-  with pacman, builds and installs `orpheus`, and prints a PowerShell snippet
-  to add `%LOCALAPPDATA%\Programs\orpheus\bin` to your user `PATH` so you can
-  run `orpheus` from anywhere:
+- **Linux:** downloads the release `.tar.gz`, extracts it into
+  `~/.local` (binary in `~/.local/bin/orpheus`, docs and examples in
+  `~/.local/share/doc/orpheus`), and marks the binary executable.
+- **Windows:** downloads the release `.zip`, extracts it into
+  `%LOCALAPPDATA%\Programs\orpheus`, and prints the PowerShell command to add
+  its `bin` folder to your user `PATH`.
 
-```sh
-$dir = "$env:LOCALAPPDATA\Programs\orpheus\bin"
-$old = [Environment]::GetEnvironmentVariable("Path", "User")
-[Environment]::SetEnvironmentVariable("Path", "$old;$dir", "User")
-```
+## Manual install (GitHub Releases)
+
+If you prefer not to run the script:
+
+1. Download the archive for your platform from the
+   [Releases](https://github.com/smally2401/orpheus/releases) page.
+2. Extract the archive:
+    - **Linux:**
+        ```sh
+        mkdir -p ~/.local
+        tar -xzf orpheus-<version>-lomix-amd64.tar.gz -C ~/.local
+        chmod +x ~/.local/bin/orpheus
+        ```
+    - **Windows:** extract the zip contents into
+      `%LOCALAPPDATA%\Programs\orpheus`.
+
+### Adding orpheus to your PATH
+
+- **Linux:** ensure `~/.local/bin` is in your `PATH` (for example, add
+  `export PATH="$HOME/.local/bin:$PATH"` to your shell profile).
+- **Windows (PowerShell):**
+    ```sh
+    $dir = "$env:LOCALAPPDATA\Programs\orpheus\bin"
+    $old = [Environment]::GetEnvironmentVariable("Path", "User")
+    [Environment]::SetEnvironmentVariable("Path", "$old;$dir", "User")
+    ```
 
 ## Run
 
@@ -53,11 +61,11 @@ orpheus --config my.lua   # uses a specific config file
 
 ## Uninstalling
 
-From the cloned repository folder, run:
+Run the standalone uninstall script:
 
 ```sh
-./uninstall.py
+curl -fsSL https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/uninstall.py | python3
 ```
 
-This removes the installed binary and documentation. Your personal config,
-playlists and tag cache are left untouched.
+This removes the installed binary and documentation while leaving
+your personal config, playlists and tag cache untouched.
