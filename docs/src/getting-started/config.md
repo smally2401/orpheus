@@ -11,6 +11,12 @@ You can override that path for testing with `--config FILE`:
 orpheus --config test.lua
 ```
 
+**Having basic Lua knowledge is basically required to write your own
+configs.** The orpheus documentation will focus on the features it adds and
+won't stop to explain features existing in the Lua language. You can still
+try out the [existing examples](#try-the-bundled-examples) if you do not
+wish to write your own configs.
+
 ## Splitting your config into modules
 
 Your config directory (`orpheus.paths.config`) is automatically added to Lua's
@@ -77,6 +83,10 @@ If you want to see a full multi-file setup right away, `examples/` includes a
 playlist sidebar, sort and add to playlist buttons, live search, album cover art,
 and a clock:
 
-```sh
-mkdir -p ~/.config/orpheus && cp examples/*.lua ~/.config/orpheus/
-```
+- **Linux:**
+    ```sh
+    mkdir -p ~/.config/orpheus && cp examples/*.lua ~/.config/orpheus/
+    ```
+- **Windows:**
+  Copy the files in `%LOCALAPPDATA%\Programs\orpheus\examples\` and paste them in
+  `%LOCALAPPDATA%\orpheus`.

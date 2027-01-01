@@ -6,11 +6,23 @@ package manager or cloned repository.
 
 ## Quick install
 
-Requires [Python3](https://www.python.org/downloads/). Run:
+Requires [Python3](https://www.python.org/downloads/). Run the appropiate
+command for your platform:
+
+- **Linux:**
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/install.py | python3
 ```
+
+- **Windows:**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/install.py | py
+```
+
+You can also download [the python script](https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/install.py)
+and run the file afterwards.
 
 What `install.py` does:
 
@@ -37,7 +49,7 @@ If you prefer not to run the script:
     - **Windows:** extract the zip contents into
       `%LOCALAPPDATA%\Programs\orpheus`.
 
-### Adding orpheus to your PATH
+## Adding orpheus to your PATH
 
 - **Linux:** ensure `~/.local/bin` is in your `PATH` (for example, add
   `export PATH="$HOME/.local/bin:$PATH"` to your shell profile).
@@ -58,6 +70,8 @@ orpheus song.mp3          # plays a single file
 orpheus ~/Music/SomeAlbum # scans and plays a folder
 orpheus --config my.lua   # uses a specific config file
 ```
+
+On Windows, replace `orpheus` with `orpheus.exe`.
 
 ## Uninstalling
 

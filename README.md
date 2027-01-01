@@ -12,11 +12,23 @@ Supported formats: **MP3, FLAC, Ogg Vorbis, Wav**
 
 ### Quick install (recommended)
 
-Requires [Python3](https://www.python.org/downloads/). Run:
+Requires [Python3](https://www.python.org/downloads/). Run the appropiate
+command for your platform:
+
+-**Linux:**
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/install.py | python3
 ```
+
+-**Windows:**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/install.py | py
+```
+
+You can also download [the python script](https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/install.py)
+and run the file afterwards.
 
 ### Manual install (GitHub Releases)
 
@@ -24,15 +36,19 @@ curl -fsSL https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/maste
    [Releases](https://github.com/smally2401/orpheus/releases) page.
 2. Extract it to:
     - **Linux:** `~/.local/`
-    - **Windows:** `%LOCALAPPDATA%\Programs/orpheus\`
+    - **Windows:** `%LOCALAPPDATA%\Programs\orpheus\` (to open file manager in
+      the local app data folder, type `%LOCALAPPDATA%` in the Windows search bar
+      and press enter)
 
-On Linux, make sure `~/.local/bin` is in your `PATH`. On Windows, add `%LOCALAPPDATA%
-\Programs\orpheus\bin` to your user `PATH`.
+On Linux, make sure `~/.local/bin` is in your `PATH`. On Windows, add `%LOCALAPPDATA%\Programs\orpheus\bin` to your user `PATH`.
 
 ## API Documentation
 
 The releases already come with orpheus' documentation. To open it, go inside
-the `book` directory and open `index.html` on your browser.
+the `book` directory and open `index.html` on your browser. It is located in:
+
+- **Linux:** `~/.local/share/doc/orpheus/book`
+- **Windows:** `%LOCALAPPDATA%\Programs\orpheus\book`
 
 To generate them from source and open them, run inside a cloned repo:
 

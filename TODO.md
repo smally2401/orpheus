@@ -8,6 +8,10 @@ A list of planned tasks, improvements and outstanding issues.
 - [ ] Playback speed control
 - [ ] Opus support
 
+## Bugfixes
+
+- [ ] Cover art not working on linux
+
 ## Installation
 
 - [x] Add install and uninstall scripts
@@ -41,5 +45,8 @@ A list of planned tasks, improvements and outstanding issues.
 - [x] Test install script on Windows
 - [x] Test install script on Arch
 - [x] Test install script on Fedora
-- [ ] Test configuration and playlists on Windows
-- [ ] Test cargo and mdBook installation
+- [x] Test configuration and playlists on Windows
+
+## Misc
+
+- [ ] Add icon to executable

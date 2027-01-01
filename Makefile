@@ -76,6 +76,10 @@ install: $(BIN)
 	mkdir -p "$(APPDIR)/bin" "$(APPDIR)/etc"
 	cp $(BIN) "$(APPDIR)/bin/"
 	ldd $(BIN) | awk -v p="$(MINGW_PREFIX)/" 'index($$3, p) == 1 {print $$3}' | xargs -I{} cp {} "$(APPDIR)/bin/"
+	@for f in libjpeg-*.dll libpng*.dll libwebp*.dll libwebpdemux-*.dll libtiff-*.dll libavif-*.dll libjxl*.dll; do \
+		[ -f "$(MINGW_PREFIX)/bin/$$f" ] && cp "$(MINGW_PREFIX)/bin/$$f" "$(APPDIR)/bin/" || true; \
+	done
+	@ldd "$(APPDIR)/bin/"*.dll | awk -v p="$(MINGW_PREFIX)/" 'index($$3, p) == 1 {print $$3}' | sort -u | xargs -I{} cp -u {} "$(APPDIR)/bin/"
 	cp $(MINGW_PREFIX)/bin/gspawn-win64-helper*.exe "$(APPDIR)/bin/"
 	cp -rL $(MINGW_PREFIX)/etc/fonts "$(APPDIR)/etc/"
 	cp LICENSE "$(APPDIR)/"
