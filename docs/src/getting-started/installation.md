@@ -18,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/maste
 - **Windows:**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/install.py | py
+curl -fsSL https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/install.py | python
 ```
 
 You can also download [the python script](https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/install.py)

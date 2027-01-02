@@ -10,7 +10,7 @@ A list of planned tasks, improvements and outstanding issues.
 
 ## Bugfixes
 
-- [ ] Cover art not working on linux
+- [x] Cover art not working on Windows
 
 ## Installation
 

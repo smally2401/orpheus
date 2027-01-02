@@ -15,16 +15,16 @@ Supported formats: **MP3, FLAC, Ogg Vorbis, Wav**
 Requires [Python3](https://www.python.org/downloads/). Run the appropiate
 command for your platform:
 
--**Linux:**
+- **Linux:**
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/install.py | python3
 ```
 
--**Windows:**
+- **Windows:**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/install.py | py
+curl -fsSL https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/install.py | python
 ```
 
 You can also download [the python script](https://raw.githubusercontent.com/smally2401/orpheus/refs/heads/master/install.py)
